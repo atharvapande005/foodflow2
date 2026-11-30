@@ -51,6 +51,7 @@ export async function createOrderRecord(
 
   const preparation = canteen.settings?.preparationTime || 15;
 
+  const initialStatus = input.status || (input.paymentStatus === "PAID" ? "COMPLETED" : "PLACED");
   for (let attempt = 0; attempt < 3; attempt += 1) {
     try {
       return await Order.create({
@@ -64,7 +65,8 @@ export async function createOrderRecord(
         orderSource: input.source,
         items: input.prepared.orderItems,
         totalAmount: input.prepared.totalAmount,
-        status: input.status || "PLACED",
+        status: initialStatus,
+        completedAt: initialStatus === "COMPLETED" ? new Date() : null,
         paymentMethod: input.paymentMethod,
         paymentStatus: input.paymentStatus,
         stockReserved: input.stockReserved !== false,

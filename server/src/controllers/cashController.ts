@@ -199,8 +199,14 @@ export const markCashPaid = async (req: AuthenticatedRequest, res: Response): Pr
       return;
     }
 
+    if (order.status === "CANCELLED") {
+      res.status(400).json({ error: "This order was cancelled and cannot be collected." });
+      return;
+    }
     order.paymentStatus = "PAID";
     order.paidAt = new Date();
+    order.status = "COMPLETED";
+    order.completedAt = new Date();
     await order.save();
 
     res.status(200).json({ message: "Cash payment recorded.", order });
