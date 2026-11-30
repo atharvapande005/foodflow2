@@ -26,6 +26,24 @@ export const register = async (req: AuthenticatedRequest, res: Response): Promis
       return;
     }
 
+    const cleanStudentId = accountType === "STUDENT" ? studentId?.trim() || undefined : undefined;
+    const cleanEmployeeId = accountType === "EMPLOYEE" ? employeeId?.trim() || undefined : undefined;
+
+    if (cleanStudentId) {
+      const idTaken = await User.findOne({ studentId: cleanStudentId }).collation({ locale: "en", strength: 2 });
+      if (idTaken) {
+        res.status(409).json({ error: "This Student ID is already registered. Check the ID or contact the canteen." });
+        return;
+      }
+    }
+    if (cleanEmployeeId) {
+      const idTaken = await User.findOne({ employeeId: cleanEmployeeId }).collation({ locale: "en", strength: 2 });
+      if (idTaken) {
+        res.status(409).json({ error: "This Employee ID is already registered. Check the ID or contact the canteen." });
+        return;
+      }
+    }
+
     const passwordHash = await hashPassword(password);
     const user = await User.create({
       name,
@@ -33,8 +51,8 @@ export const register = async (req: AuthenticatedRequest, res: Response): Promis
       passwordHash,
       role,
       accountType,
-      studentId: accountType === "STUDENT" ? studentId?.trim() || undefined : undefined,
-      employeeId: accountType === "EMPLOYEE" ? employeeId?.trim() || undefined : undefined,
+      studentId: cleanStudentId,
+      employeeId: cleanEmployeeId,
       phone,
     });
 
@@ -174,7 +192,20 @@ export const updateProfile = async (req: AuthenticatedRequest, res: Response): P
 
     if (name !== undefined) user.name = name;
     if (phone !== undefined) user.phone = phone;
-    if (studentId !== undefined) user.studentId = studentId.trim() || undefined;
+    if (studentId !== undefined) {
+      const cleanId = studentId.trim();
+      if (cleanId) {
+        const idTaken = await User.findOne({ studentId: cleanId, _id: { $ne: user._id } }).collation({
+          locale: "en",
+          strength: 2,
+        });
+        if (idTaken) {
+          res.status(409).json({ error: "This Student ID is already registered to another account." });
+          return;
+        }
+      }
+      user.studentId = cleanId || undefined;
+    }
     if (avatar !== undefined) user.avatar = avatar || undefined;
 
     if (newPassword) {
