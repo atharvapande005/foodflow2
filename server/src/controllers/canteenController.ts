@@ -1,3 +1,4 @@
+import { escapeRegex } from "../utils/regex.js";
 import type { Response } from "express";
 import { Types } from "mongoose";
 import { Canteen, DEFAULT_BRANDING, DEFAULT_SETTINGS } from "../models/Canteen.js";
@@ -53,15 +54,15 @@ export const listCanteens = async (req: AuthenticatedRequest, res: Response): Pr
       filter.$and = [
         {
           $or: [
-            { name: { $regex: String(search), $options: "i" } },
-            { code: { $regex: String(search), $options: "i" } },
-            { description: { $regex: String(search), $options: "i" } },
-            { "institution.collegeName": { $regex: String(search), $options: "i" } },
+            { name: { $regex: escapeRegex(String(search)), $options: "i" } },
+            { code: { $regex: escapeRegex(String(search)), $options: "i" } },
+            { description: { $regex: escapeRegex(String(search)), $options: "i" } },
+            { "institution.collegeName": { $regex: escapeRegex(String(search)), $options: "i" } },
           ],
         },
       ];
     }
-    if (college) filter["institution.collegeName"] = { $regex: String(college), $options: "i" };
+    if (college) filter["institution.collegeName"] = { $regex: escapeRegex(String(college)), $options: "i" };
 
     const canteens = await Canteen.find(filter)
       .sort({ isActive: -1, name: 1 })
@@ -159,15 +160,17 @@ export const createCanteen = async (req: AuthenticatedRequest, res: Response): P
       category: data.category || "Multi-cuisine",
       tagline: data.tagline || "",
       announcement: data.announcement || "",
-      institution: { ...{
-        collegeName: "",
-        organizationName: "",
-        logoUrl: null,
-        location: "",
-        campus: "",
-        building: "",
-        department: "",
-      }, ...(data.institution || {}) },
+      institution: {
+        ...{
+          collegeName: "",
+          organizationName: "",
+          logoUrl: null,
+          location: "",
+          campus: "",
+          building: "",
+          department: "",
+        }, ...(data.institution || {})
+      },
       contact: { ...{ phone: "", email: "", alternatePhone: "", address: "" }, ...(data.contact || {}) },
       branding: { ...DEFAULT_BRANDING, ...(data.branding || {}) },
       settings: { ...DEFAULT_SETTINGS, ...(data.settings || {}) },

@@ -32,6 +32,7 @@ import { Order } from "./models/Order.js";
 import { User } from "./models/User.js";
 import { findCanteenForUser } from "./utils/canteenAccess.js";
 import { isAdminRole, isManagerRole } from "./utils/roles.js";
+import { startUnpaidOrderCleanup } from "./utils/pendingOrders.js";
 dotenv.config();
 
 const app = express();
@@ -229,6 +230,7 @@ const startServer = async () => {
   if (process.env.NODE_ENV !== "test") {
     await connectDB();
     await seedIfEmpty();
+    startUnpaidOrderCleanup();
   }
   server.listen(PORT, () => {
     console.log(`[Food-Flow API] Server running on port ${PORT}`);

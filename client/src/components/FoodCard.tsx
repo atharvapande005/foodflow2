@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Plus, ArrowRight, ImageOff } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
 import type { MenuItem } from "@/lib/api";
@@ -14,12 +15,12 @@ export default function FoodCard({
   const outOfStock = typeof item.stock === "number" && item.stock <= 0;
   const lowStock = typeof item.stock === "number" && item.stock > 0 && item.stock <= (item.lowStockThreshold || 5);
   const unavailable = disabled || outOfStock;
-
+  const [imageFailed, setImageFailed] = useState(false);
   return (
     <article className={`food ${unavailable ? "food-disabled" : ""}`}>
       <div className="food-image">
-        {item.image ? (
-          <img src={item.image} alt={item.name} className="food-photo" />
+        {item.image && !imageFailed ? (
+          <img src={item.image} alt={item.name} className="food-photo" onError={() => setImageFailed(true)} />
         ) : (
           <span>{item.emoji || "🍽️"}</span>
         )}

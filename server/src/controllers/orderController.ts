@@ -1,3 +1,4 @@
+import { escapeRegex } from "../utils/regex.js";
 import type { Response } from "express";
 import { Order, type OrderStatus } from "../models/Order.js";
 import { User } from "../models/User.js";
@@ -244,9 +245,9 @@ export const getAllOrders = async (req: AuthenticatedRequest, res: Response): Pr
 
     if (search) {
       filter.$or = [
-        { orderNumber: { $regex: String(search), $options: "i" } },
-        { guestName: { $regex: String(search), $options: "i" } },
-        { guestPhone: { $regex: String(search), $options: "i" } },
+        { orderNumber: { $regex: escapeRegex(String(search)), $options: "i" } },
+        { guestName: { $regex: escapeRegex(String(search)), $options: "i" } },
+        { guestPhone: { $regex: escapeRegex(String(search)), $options: "i" } },
       ];
       if (/^\d+$/.test(String(search))) {
         (filter.$or as Record<string, unknown>[]).push({ token: Number(search) });

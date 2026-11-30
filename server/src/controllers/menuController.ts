@@ -1,3 +1,4 @@
+import { escapeRegex } from "../utils/regex.js";
 import type { Response } from "express";
 import { MenuItem } from "../models/MenuItem.js";
 import { MenuCategory } from "../models/MenuCategory.js";
@@ -48,7 +49,7 @@ async function buildMenuFilter(
   if (category && category !== "All") filter.category = category;
   if (available !== undefined) filter.available = available === "true";
   if (popular === "true") filter.popular = true;
-  if (search) filter.name = { $regex: String(search), $options: "i" };
+  if (search) filter.name = { $regex: escapeRegex(String(search)), $options: "i" };
 
   return filter;
 }

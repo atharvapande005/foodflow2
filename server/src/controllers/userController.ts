@@ -1,3 +1,4 @@
+import { escapeRegex } from "../utils/regex.js";
 import type { Response } from "express";
 import { User } from "../models/User.js";
 import { Canteen } from "../models/Canteen.js";
@@ -13,8 +14,8 @@ export const getAllUsers = async (req: AuthenticatedRequest, res: Response): Pro
     if (role && role !== "ALL") filter.role = role;
     if (search) {
       filter.$or = [
-        { name: { $regex: search, $options: "i" } },
-        { email: { $regex: search, $options: "i" } },
+        { name: { $regex: escapeRegex(String(search)), $options: "i" } },
+        { email: { $regex: escapeRegex(String(search)), $options: "i" } },
       ];
     }
 
