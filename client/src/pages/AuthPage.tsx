@@ -13,6 +13,7 @@ export default function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [phone, setPhone] = useState("");
+  const [studentId, setStudentId] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -21,6 +22,7 @@ export default function AuthPage() {
     setEmail("");
     setPassword("");
     setPhone("");
+    setStudentId("");
     setError("");
   };
 
@@ -34,13 +36,21 @@ export default function AuthPage() {
       } else if (accountType === "owner") {
         await registerOwner({ name, email, password, phone: phone || undefined });
       } else {
-        await register({ name, email, password, phone: phone || undefined });
+        await register({ name, email, password, phone: phone || undefined, studentId: studentId.trim() });
       }
       toast(mode === "login" ? "Welcome back!" : "Account created successfully");
     } catch (err: unknown) {
-      const serverMsg =
-        (err as { response?: { data?: { error?: string } } })?.response?.data?.error ||
-        (err as { message?: string })?.message;
+      const data = (err as { response?: { data?: { error?: string; errors?: Record<string, unknown> } } })?.response
+        ?.data;
+      let validationMsg = "";
+      for (const value of Object.values(data?.errors || {})) {
+        const first = (value as { _errors?: string[] })?._errors?.[0];
+        if (first) {
+          validationMsg = first;
+          break;
+        }
+      }
+      const serverMsg = data?.error || validationMsg || (err as { message?: string })?.message;
       const status = (err as { response?: { status?: number } })?.response?.status;
       const code = (err as { code?: string })?.code;
       const waking = status === 502 || status === 503 || status === 504 || code === "ECONNABORTED";
@@ -152,6 +162,18 @@ export default function AuthPage() {
                     placeholder="+91 XXXXX XXXXX"
                   />
                 </label>
+                {accountType === "student" && (
+                  <label>
+                    Student ID
+                    <input
+                      value={studentId}
+                      onChange={(e) => setStudentId(e.target.value)}
+                      placeholder="Your college ID"
+                      maxLength={40}
+                      required
+                    />
+                  </label>
+                )}
               </>
             )}
             <label>
