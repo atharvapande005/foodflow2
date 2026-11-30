@@ -3,6 +3,7 @@ import type { AuthenticatedRequest } from "../middleware/authMiddleware.js";
 import { uploadKindSchema } from "../utils/validation.js";
 import { isAdminRole, isManagerRole } from "../utils/roles.js";
 import { deleteLocalUpload } from "../utils/upload.js";
+import { cloudinaryEnabled, uploadToCloudinary } from "../utils/cloudinary.js";
 
 function discardUpload(req: AuthenticatedRequest): void {
   if (req.file) deleteLocalUpload(`/uploads/${req.file.filename}`);
@@ -47,7 +48,11 @@ export const uploadSingleImage = async (
       return;
     }
 
-    const url = `/uploads/${req.file.filename}`;
+    let url = `/uploads/${req.file.filename}`;
+    if (cloudinaryEnabled()) {
+      url = await uploadToCloudinary(req.file.path, kindCheck.data);
+      deleteLocalUpload(`/uploads/${req.file.filename}`);
+    }
     res.status(201).json({
       message: "Image uploaded",
       url,
