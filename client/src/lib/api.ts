@@ -2,6 +2,7 @@ import axios from "axios";
 
 const api = axios.create({
   baseURL: "/api",
+  timeout: 45000,
   headers: { "Content-Type": "application/json" },
 });
 
@@ -139,12 +140,12 @@ export interface Order {
   _id: string;
   orderNumber: string;
   canteen?:
-    | (Pick<Canteen, "_id" | "name" | "code"> & {
-        branding?: Pick<CanteenBranding, "logoUrl">;
-        institution?: Pick<CanteenInstitution, "collegeName">;
-      })
-    | string
-    | null;
+  | (Pick<Canteen, "_id" | "name" | "code"> & {
+    branding?: Pick<CanteenBranding, "logoUrl">;
+    institution?: Pick<CanteenInstitution, "collegeName">;
+  })
+  | string
+  | null;
   user?: { _id: string; name: string; email: string; phone?: string; studentId?: string } | string | null;
   createdBy?: { _id: string; name: string; email: string } | string | null;
   guestName?: string;
@@ -298,16 +299,16 @@ export interface PublicOrder {
   readyAt?: string | null;
   completedAt?: string | null;
   canteen?:
-    | string
-    | {
-        _id: string;
-        name: string;
-        code: string;
-        branding?: Pick<CanteenBranding, "logoUrl">;
-        institution?: Pick<CanteenInstitution, "collegeName">;
-        contact?: Pick<CanteenContact, "phone">;
-      }
-    | null;
+  | string
+  | {
+    _id: string;
+    name: string;
+    code: string;
+    branding?: Pick<CanteenBranding, "logoUrl">;
+    institution?: Pick<CanteenInstitution, "collegeName">;
+    contact?: Pick<CanteenContact, "phone">;
+  }
+  | null;
 }
 
 export type CanteenInput = Omit<

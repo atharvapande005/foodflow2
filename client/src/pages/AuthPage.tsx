@@ -41,7 +41,12 @@ export default function AuthPage() {
       const serverMsg =
         (err as { response?: { data?: { error?: string } } })?.response?.data?.error ||
         (err as { message?: string })?.message;
-      if (!serverMsg) {
+      const status = (err as { response?: { status?: number } })?.response?.status;
+      const code = (err as { code?: string })?.code;
+      const waking = status === 502 || status === 503 || status === 504 || code === "ECONNABORTED";
+      if (waking) {
+        setError("The server is waking up. Please wait about a minute and try again.");
+      } else if (!serverMsg) {
         setError("Something went wrong. Please try again.");
       } else if (serverMsg.toLowerCase().includes("network") || serverMsg.toLowerCase().includes("failed to fetch")) {
         setError("Could not reach the server. Check your connection and try again.");

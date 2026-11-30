@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { usePolling } from "@/lib/usePolling";
 import {
   Banknote,
   CheckCheck,
@@ -54,22 +55,32 @@ export default function OwnerOrdersPage() {
   const [updating, setUpdating] = useState<string | null>(null);
   const [receiptOrder, setReceiptOrder] = useState<Order | null>(null);
 
-  const load = useCallback(() => {
-    if (!currentCanteen) return;
-    setLoading(true);
-    Promise.all([
-      orderAPI.getAll({ status: filter !== "ALL" ? filter : undefined, canteenId: currentCanteen._id }),
-      orderAPI.getSummary(currentCanteen._id),
-    ])
-      .then(([ordersRes, summaryRes]) => {
-        setOrders(ordersRes.data.orders);
-        setSummary(summaryRes.data);
-      })
-      .catch(() => setOrders([]))
-      .finally(() => setLoading(false));
-  }, [filter, currentCanteen]);
+  const load = useCallback(
+    (silent = false) => {
+      if (!currentCanteen) return;
+      if (!silent) setLoading(true);
+      Promise.all([
+        orderAPI.getAll({ status: filter !== "ALL" ? filter : undefined, canteenId: currentCanteen._id }),
+        orderAPI.getSummary(currentCanteen._id),
+      ])
+        .then(([ordersRes, summaryRes]) => {
+          setOrders(ordersRes.data.orders);
+          setSummary(summaryRes.data);
+        })
+        .catch(() => {
+          if (!silent) setOrders([]);
+        })
+        .finally(() => setLoading(false));
+    },
+    [filter, currentCanteen]
+  );
 
-  useEffect(load, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  // New orders appear on their own every 10 seconds.
+  usePolling(() => load(true), 10000, !updating);
 
   if (canteenLoading) return <div className="loading">Loading canteen…</div>;
 

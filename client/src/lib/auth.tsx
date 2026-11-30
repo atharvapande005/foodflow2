@@ -40,11 +40,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const res = await authAPI.getProfile();
       setUser(res.data.user);
       localStorage.setItem("foodflow_session", JSON.stringify(res.data.user));
-    } catch {
-      setUser(null);
-      setToken(null);
-      localStorage.removeItem("foodflow_session");
-      localStorage.removeItem("foodflow_token");
+    } catch (error) {
+      const status = (error as { response?: { status?: number } })?.response?.status;
+      // Only a real "not logged in" answer ends the session.
+      // A sleeping server or a dropped connection keeps the saved login.
+      if (status === 401 || status === 403) {
+        setUser(null);
+        setToken(null);
+        localStorage.removeItem("foodflow_session");
+        localStorage.removeItem("foodflow_token");
+      }
     }
   }, []);
 
