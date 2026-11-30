@@ -29,13 +29,17 @@ npm start          # Express serves the built client from client/dist
 
 > The root `npm run build` compiles the API and then builds the React client. Both must pass.
 
-### Demo accounts
+### First admin account
 
-| Role     | Email                  | Password      |
-| -------- | ---------------------- | ------------- |
-| Admin    | `admin@foodflow.app`   | `Admin@12345` |
-| Owner    | `owner@foodflow.demo`  | `Owner@12345` |
-| Student  | Register from the UI   | —             |
+The first administrator is created automatically when the server starts, using
+`ADMIN_EMAIL` and `ADMIN_PASSWORD` from `server/.env`. In production these are
+required. Choose a strong password and never commit it.
+
+| Role     | How to get an account                         |
+| -------- | --------------------------------------------- |
+| Admin    | Created from `ADMIN_EMAIL` / `ADMIN_PASSWORD` |
+| Owner    | Register through the owner sign-up form       |
+| Student  | Register from the UI                          |
 
 Change these before deploying. Configure them through `server/.env` (see `server/.env.example`).
 
