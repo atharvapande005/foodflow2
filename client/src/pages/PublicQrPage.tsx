@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowRight, CheckCircle2, Minus, Plus, QrCode, RefreshCw, Store } from "lucide-react";
+import { ArrowRight, Check, CheckCircle2, Minus, Plus, QrCode, RefreshCw, Store } from "lucide-react";
 import { publicAPI, type MenuItem, type PublicCanteen, type PublicOrder } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { formatCurrency, getStatusColor } from "@/lib/utils";
+import { usePageTitle } from "@/lib/usePageTitle";
 
 interface PublicData {
   canteen: PublicCanteen;
@@ -44,6 +45,8 @@ export default function PublicQrPage() {
   const [guestPhone, setGuestPhone] = useState("");
   const [notes, setNotes] = useState("");
   const [placing, setPlacing] = useState(false);
+
+  usePageTitle(data?.canteen.name || "Menu");
   const [placed, setPlaced] = useState<PublicOrder | null>(null);
   const [tracked, setTracked] = useState<PublicOrder | null>(null);
 
@@ -224,11 +227,17 @@ export default function PublicQrPage() {
                 {canOrder ? "Accepting orders · pay at the counter" : "Orders are paused right now"}
               </span>
             </div>
-            <button className="btn-small" onClick={load} style={{ marginLeft: "auto" }} title="Refresh menu">
-              <RefreshCw size={13} />
+            <button
+              className="btn-small"
+              onClick={load}
+              style={{ marginLeft: "auto" }}
+              title="Refresh menu"
+              aria-label="Refresh menu"
+            >
+              <RefreshCw size={13} aria-hidden="true" />
             </button>
           </div>
-          {canteen.announcement && <p style={{ margin: "12px 0 0", fontSize: 12 }}>{canteen.announcement}</p>}
+          {canteen.announcement && <p style={{ margin: "12px 0 0", fontSize: 14 }}>{canteen.announcement}</p>}
         </div>
 
         {activeOrder ? (
@@ -250,7 +259,7 @@ export default function PublicQrPage() {
                   <span
                     key={step.key}
                     style={{
-                      fontSize: 11,
+                      fontSize: 12,
                       fontWeight: 700,
                       color:
                         activeOrder.status === "CANCELLED"
@@ -260,7 +269,12 @@ export default function PublicQrPage() {
                             : "var(--muted)",
                     }}
                   >
-                    {index < currentStep || activeOrder.status === "COMPLETED" ? "✓" : index + 1}. {step.label}
+                    {index < currentStep || activeOrder.status === "COMPLETED" ? (
+                      <Check size={13} aria-hidden="true" style={{ display: "inline", verticalAlign: "-2px", marginRight: 2 }} />
+                    ) : (
+                      `${index + 1}. `
+                    )}
+                    {step.label}
                   </span>
                 ))}
               </div>
@@ -313,12 +327,21 @@ export default function PublicQrPage() {
                         <div className="price">{formatCurrency(item.price)}</div>
                         {quantity > 0 ? (
                           <span className="qty-controls" style={{ marginTop: 4 }}>
-                            <button type="button" onClick={() => changeQuantity(item, -1)}>
-                              <Minus size={12} />
+                            <button
+                              type="button"
+                              aria-label={`Decrease ${item.name}`}
+                              onClick={() => changeQuantity(item, -1)}
+                            >
+                              <Minus size={12} aria-hidden="true" />
                             </button>
                             <span>{quantity}</span>
-                            <button type="button" onClick={() => changeQuantity(item, 1)} disabled={soldOut}>
-                              <Plus size={12} />
+                            <button
+                              type="button"
+                              aria-label={`Increase ${item.name}`}
+                              onClick={() => changeQuantity(item, 1)}
+                              disabled={soldOut}
+                            >
+                              <Plus size={12} aria-hidden="true" />
                             </button>
                           </span>
                         ) : (
@@ -341,7 +364,7 @@ export default function PublicQrPage() {
 
             {cart.length > 0 && (
               <form className="public-canteen" onSubmit={placeOrder} style={{ marginTop: 16 }}>
-                <h2 style={{ fontSize: 16, marginTop: 0 }}>Your details</h2>
+                <h2>Your details</h2>
                 <div className="form-grid">
                   <label>
                     Name (required)

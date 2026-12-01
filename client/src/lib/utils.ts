@@ -6,7 +6,8 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export function formatCurrency(n?: number | null): string {
-  return `₹${Number(n ?? 0).toFixed(0)}`;
+  const value = Number(n ?? 0);
+  return `₹${Number.isFinite(value) ? value.toFixed(0) : "0"}`;
 }
 
 export function timeAgo(date: string | Date): string {

@@ -81,7 +81,7 @@ export default function OwnerOverviewPage() {
           <span className={`status ${isOpen ? "status-ready" : "status-cancelled"}`}>
             {isOpen ? "Open for orders" : "Orders paused"}
           </span>
-          <Link to="/owner/branding" className="ghost light">
+          <Link to="/owner/branding" className="secondary">
             <Palette size={15} /> Customise branding
           </Link>
         </div>
@@ -191,7 +191,7 @@ export default function OwnerOverviewPage() {
         </div>
 
         <div className="signal">
-          <span className="eyebrow dark">CANTEEN AT A GLANCE</span>
+          <span className="eyebrow">CANTEEN AT A GLANCE</span>
           <h2>{currentCanteen.name}</h2>
           <p>{currentCanteen.institution?.collegeName || "Campus canteen"}</p>
           <div className="status-list">

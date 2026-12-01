@@ -109,6 +109,7 @@ export default function OwnerSettingsPage() {
               onClick={() => setIsActive((prev) => !prev)}
               type="button"
               aria-pressed={isActive}
+              aria-label="Canteen visible"
             >
               <span />
             </button>
@@ -123,6 +124,7 @@ export default function OwnerSettingsPage() {
               onClick={() => setSetting("acceptingOrders", !settings.acceptingOrders)}
               type="button"
               aria-pressed={settings.acceptingOrders}
+              aria-label="Accepting orders"
             >
               <span />
             </button>

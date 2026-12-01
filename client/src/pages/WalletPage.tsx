@@ -99,7 +99,7 @@ export default function WalletPage() {
       <Heading title="My wallet" sub="Manage your canteen balance and transactions." />
       <div className="wallet-card">
         <div className="wallet-balance">
-          <span className="eyebrow dark">AVAILABLE BALANCE</span>
+          <span className="eyebrow">AVAILABLE BALANCE</span>
           <h2>{formatCurrency(user?.walletBalance ?? 0)}</h2>
         </div>
         <div className="wallet-topup">

@@ -20,6 +20,24 @@ import {
   type CanteenBranding,
 } from "@/lib/api";
 
+function contrastAgainstWhite(hex: string): number | null {
+  const clean = hex.trim().replace(/^#/, "");
+  const full =
+    clean.length === 3
+      ? clean
+          .split("")
+          .map((ch) => ch + ch)
+          .join("")
+      : clean;
+  if (!/^[0-9a-fA-F]{6}$/.test(full)) return null;
+  const [r, g, b] = [0, 2, 4].map((offset) => {
+    const channel = parseInt(full.slice(offset, offset + 2), 16) / 255;
+    return channel <= 0.03928 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4);
+  });
+  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return 1.05 / (luminance + 0.05);
+}
+
 function BrandingPreview({
   canteen,
   branding,
@@ -76,7 +94,6 @@ function BrandingPreview({
           <div className="preview-cards">
             {["Veg Thali", "Masala Chai", "Cold Coffee"].map((name, index) => (
               <div key={name} className="preview-card">
-                <span>{["🍛", "☕", "🥤"][index]}</span>
                 <b>{name}</b>
                 <small style={{ color: branding.primaryColor }}>₹{index === 0 ? 90 : index === 1 ? 15 : 50}</small>
               </div>
@@ -85,8 +102,7 @@ function BrandingPreview({
         </div>
       </div>
       <p className="preview-note">
-        Text and buttons stay fully opaque: the image and overlay are drawn on separate layers behind the
-        interface.
+        Background image and overlay stay behind the interface so text stays readable.
       </p>
     </div>
   );
@@ -124,6 +140,11 @@ export default function OwnerBrandingPage() {
   const update = <K extends keyof CanteenBranding>(key: K, value: CanteenBranding[K]) => {
     setBranding((prev) => ({ ...prev, [key]: value }));
   };
+
+  const primaryContrast = contrastAgainstWhite(branding.primaryColor);
+  const buttonContrast = contrastAgainstWhite(branding.buttonColor);
+  const primaryLowContrast = primaryContrast !== null && primaryContrast < 4.5;
+  const buttonLowContrast = buttonContrast !== null && buttonContrast < 4.5;
 
   const upload = async (kind: "logo" | "background", file: File | undefined) => {
     if (!file) return;
@@ -333,10 +354,12 @@ export default function OwnerBrandingPage() {
                 <div className="color-input">
                   <input
                     type="color"
+                    aria-label="Overlay colour picker"
                     value={branding.overlayColor}
                     onChange={(event) => update("overlayColor", event.target.value)}
                   />
                   <input
+                    aria-label="Overlay colour hex"
                     value={branding.overlayColor}
                     onChange={(event) => update("overlayColor", event.target.value)}
                   />
@@ -347,24 +370,33 @@ export default function OwnerBrandingPage() {
                 <div className="color-input">
                   <input
                     type="color"
+                    aria-label="Primary colour picker"
                     value={branding.primaryColor}
                     onChange={(event) => update("primaryColor", event.target.value)}
                   />
                   <input
+                    aria-label="Primary colour hex"
                     value={branding.primaryColor}
                     onChange={(event) => update("primaryColor", event.target.value)}
                   />
                 </div>
+                {primaryLowContrast && (
+                  <small className="contrast-warning">
+                    This colour may be hard to read ({primaryContrast.toFixed(1)}:1 against white)
+                  </small>
+                )}
               </label>
               <label>
                 Secondary colour
                 <div className="color-input">
                   <input
                     type="color"
+                    aria-label="Secondary colour picker"
                     value={branding.secondaryColor}
                     onChange={(event) => update("secondaryColor", event.target.value)}
                   />
                   <input
+                    aria-label="Secondary colour hex"
                     value={branding.secondaryColor}
                     onChange={(event) => update("secondaryColor", event.target.value)}
                   />
@@ -375,10 +407,12 @@ export default function OwnerBrandingPage() {
                 <div className="color-input">
                   <input
                     type="color"
+                    aria-label="Accent colour picker"
                     value={branding.accentColor}
                     onChange={(event) => update("accentColor", event.target.value)}
                   />
                   <input
+                    aria-label="Accent colour hex"
                     value={branding.accentColor}
                     onChange={(event) => update("accentColor", event.target.value)}
                   />
@@ -389,14 +423,21 @@ export default function OwnerBrandingPage() {
                 <div className="color-input">
                   <input
                     type="color"
+                    aria-label="Button colour picker"
                     value={branding.buttonColor}
                     onChange={(event) => update("buttonColor", event.target.value)}
                   />
                   <input
+                    aria-label="Button colour hex"
                     value={branding.buttonColor}
                     onChange={(event) => update("buttonColor", event.target.value)}
                   />
                 </div>
+                {buttonLowContrast && (
+                  <small className="contrast-warning">
+                    This colour may be hard to read ({buttonContrast.toFixed(1)}:1 against white)
+                  </small>
+                )}
               </label>
             </div>
             <label className="range-label">

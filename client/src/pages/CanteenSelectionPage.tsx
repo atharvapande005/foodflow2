@@ -30,17 +30,20 @@ export default function CanteenSelectionPage() {
     <section className="page">
       <Heading
         title="Choose your canteen"
-        sub="Each canteen has its own menu, branding and operating hours."
+        sub="Pick a canteen to view its menu."
       />
-      <div className="search-bar canteen-search">
-        <Search size={17} />
-        <input
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder="Search canteens or colleges…"
-          className="menu-search"
-        />
-      </div>
+      <label className="search-field">
+        <span className="search-label-text">Search canteens</span>
+        <div className="search-bar canteen-search">
+          <Search size={17} aria-hidden="true" />
+          <input
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search canteens or colleges…"
+            className="menu-search"
+          />
+        </div>
+      </label>
 
       {loading ? (
         <div className="loading">Loading canteens…</div>
@@ -84,7 +87,9 @@ export default function CanteenSelectionPage() {
                 <div className="canteen-card-body">
                   <small>{canteen.institution?.collegeName || "Campus canteen"}</small>
                   <h3>{canteen.name}</h3>
-                  <p>{canteen.description || canteen.tagline || "Fresh food served on campus."}</p>
+                  {(canteen.description || canteen.tagline) && (
+                    <p>{canteen.description || canteen.tagline}</p>
+                  )}
                   <div className="canteen-card-meta">
                     {canteen.institution?.building && (
                       <span>

@@ -21,7 +21,7 @@ export default class ErrorBoundary extends Component<{ children: ReactNode }, St
             <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 24, textAlign: "center" }}>
                 <div>
                     <h2 style={{ marginBottom: 8 }}>Something went wrong</h2>
-                    <p style={{ color: "#6b625a", marginBottom: 18 }}>Please reload the page. If it keeps happening, tell the canteen staff.</p>
+                    <p style={{ color: "var(--muted)", marginBottom: 18 }}>Please reload the page. If it keeps happening, tell the canteen staff.</p>
                     <button className="primary" onClick={() => window.location.reload()}>
                         Reload
                     </button>

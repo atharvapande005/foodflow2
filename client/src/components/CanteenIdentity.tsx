@@ -30,9 +30,7 @@ export function CanteenLogo({
         width: dimension,
         height: dimension,
         fontSize: dimension * 0.36,
-        background: `linear-gradient(135deg, ${canteen?.branding.primaryColor || "#1e9a64"}, ${
-          canteen?.branding.secondaryColor || "#102117"
-        })`,
+        background: canteen?.branding.primaryColor || "#70452B",
       }}
     >
       {canteen?.name?.[0]?.toUpperCase() || "F"}
@@ -56,7 +54,9 @@ export function CanteenIdentity({
           {canteen.institution?.collegeName || canteen.category || "CAMPUS CANTEEN"}
         </span>
         <h1>{canteen.name}</h1>
-        <p>{canteen.tagline || canteen.description || "Fresh food, ready for pickup."}</p>
+        {(canteen.tagline || canteen.description) && (
+          <p>{canteen.tagline || canteen.description}</p>
+        )}
         <div className="canteen-meta">
           <span className={`status ${canteen.isActive && canteen.settings.acceptingOrders ? "status-ready" : "status-cancelled"}`}>
             {canteen.isActive && canteen.settings.acceptingOrders ? "Accepting orders" : "Closed"}

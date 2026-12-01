@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plus, ArrowRight, ImageOff } from "lucide-react";
+import { Plus, ArrowRight, UtensilsCrossed } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
 import type { MenuItem } from "@/lib/api";
 
@@ -16,13 +16,19 @@ export default function FoodCard({
   const lowStock = typeof item.stock === "number" && item.stock > 0 && item.stock <= (item.lowStockThreshold || 5);
   const unavailable = disabled || outOfStock;
   const [imageFailed, setImageFailed] = useState(false);
+  const initial = item.name.trim().charAt(0).toUpperCase() || "F";
+  const subtitle = item.description?.trim() || item.category;
+
   return (
     <article className={`food ${unavailable ? "food-disabled" : ""}`}>
       <div className="food-image">
         {item.image && !imageFailed ? (
           <img src={item.image} alt={item.name} className="food-photo" onError={() => setImageFailed(true)} />
         ) : (
-          <span>{item.emoji || "🍽️"}</span>
+          <div className="food-placeholder" aria-hidden="true">
+            <UtensilsCrossed size={26} />
+            <span>{initial}</span>
+          </div>
         )}
         {item.popular && <b>Popular</b>}
         {outOfStock && <em className="sold-out">Sold out</em>}
@@ -31,17 +37,23 @@ export default function FoodCard({
       <div className="food-body">
         <div>
           <h3>{item.name}</h3>
-          <p>{item.category}</p>
-          {item.description && <small className="food-desc">{item.description}</small>}
+          <p className="food-desc">{subtitle}</p>
         </div>
         <div className="food-bottom">
           <strong>{formatCurrency(item.price)}</strong>
           <button
+            className="food-add-btn"
             onClick={() => onAdd(item)}
             disabled={unavailable}
             title={outOfStock ? "Out of stock" : disabled ? "Canteen closed" : `Add ${item.name}`}
           >
-            {outOfStock ? <ImageOff size={16} /> : <Plus size={17} />}
+            {outOfStock ? (
+              "Sold out"
+            ) : (
+              <>
+                <Plus size={16} aria-hidden="true" /> Add
+              </>
+            )}
           </button>
         </div>
       </div>
@@ -51,37 +63,35 @@ export default function FoodCard({
 
 export function CartBar({
   items,
-  onClear,
+  onViewCart,
   onPlaceOrder,
   disabled = false,
   placing = false,
 }: {
   items: { item: MenuItem; quantity: number }[];
-  onClear: () => void;
+  onClear?: () => void;
+  onViewCart?: () => void;
   onPlaceOrder: () => void;
   disabled?: boolean;
   placing?: boolean;
 }) {
   if (!items.length) return null;
-  const total = items.reduce((s, i) => s + i.item.price * i.quantity, 0);
+  const total = items.reduce((s, i) => s + (Number(i.item.price) || 0) * i.quantity, 0);
   const count = items.reduce((s, i) => s + i.quantity, 0);
 
   return (
     <div className="cart">
-      <div>
-        <b>
-          {count} item{count > 1 ? "s" : ""} in cart
-        </b>
-        <span>Total {formatCurrency(total)}</span>
-      </div>
-      <div>
-        <button className="ghost" onClick={onClear}>
-          Clear
-        </button>
-        <button className="primary" onClick={onPlaceOrder} disabled={disabled}>
-          {placing ? "Placing…" : "Place order"} <ArrowRight size={15} />
-        </button>
-      </div>
+      <b>
+        {count} {count === 1 ? "item" : "items"} - {formatCurrency(total)}
+      </b>
+      <button
+        type="button"
+        className="primary"
+        onClick={onViewCart ?? onPlaceOrder}
+        disabled={onViewCart ? placing : disabled}
+      >
+        {placing ? "Placing…" : "View cart"} <ArrowRight size={15} aria-hidden="true" />
+      </button>
     </div>
   );
 }

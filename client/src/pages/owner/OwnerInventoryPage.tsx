@@ -153,6 +153,7 @@ export default function OwnerInventoryPage() {
                         className="stock-input"
                         type="number"
                         min="0"
+                        aria-label={`Stock for ${item.name}`}
                         value={drafts[item._id] ?? ""}
                         placeholder="∞"
                         onChange={(event) =>

@@ -4,11 +4,11 @@ import { Link, useNavigate } from "react-router-dom";
 import Metric from "@/components/Metric";
 import FoodCard from "@/components/FoodCard";
 import OrderCard from "@/components/OrderCard";
-import Heading from "@/components/Heading";
 import { CanteenLogo } from "@/components/CanteenIdentity";
 import { useAuth } from "@/lib/auth";
 import { useCanteen } from "@/lib/canteen";
 import { menuAPI, orderAPI, type MenuItem, type Order } from "@/lib/api";
+import { formatCurrency } from "@/lib/utils";
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -64,18 +64,22 @@ export default function DashboardPage() {
       <div
         className="welcome canteen-hero"
         style={{
-          background: `linear-gradient(135deg, ${branding.secondaryColor}, ${branding.primaryColor})`,
+          background: branding.primaryColor,
         }}
       >
         <div className="canteen-hero-copy">
           <div className="canteen-hero-brand">
             <CanteenLogo canteen={currentCanteen} size={58} />
             <div>
-              <span className="eyebrow" style={{ color: "rgba(255,255,255,.72)" }}>
-                {currentCanteen.institution?.collegeName || "CAMPUS CANTEEN"}
-              </span>
+              {currentCanteen.institution?.collegeName && (
+                <span className="eyebrow" style={{ color: "var(--on-dark-muted)" }}>
+                  {currentCanteen.institution.collegeName}
+                </span>
+              )}
               <h1>{currentCanteen.name}</h1>
-              <p>{currentCanteen.tagline || currentCanteen.description}</p>
+              {(currentCanteen.tagline || currentCanteen.description) && (
+                <p>{currentCanteen.tagline || currentCanteen.description}</p>
+              )}
             </div>
           </div>
           <span className={`status ${isOpen ? "status-ready" : "status-cancelled"}`}>
@@ -88,25 +92,19 @@ export default function DashboardPage() {
             <button className="primary" onClick={() => navigate("/menu")}>
               Browse menu <ArrowRight size={16} />
             </button>
-            <Link to="/canteens" className="ghost light">
-              Switch canteen <Store size={15} />
-            </Link>
           </div>
-        </div>
-        <div className="food-art">
-          <span>🍜</span>
-          <span>🥤</span>
-          <span>🍛</span>
         </div>
       </div>
 
       <div className="metrics">
-        <Metric
-          label="Wallet balance"
-          value={`₹${user?.walletBalance ?? 0}`}
-          Icon={IndianRupee}
-          delta="Ready for your next order"
-        />
+        <Link to="/wallet" className="metric-link">
+          <Metric
+            label="Wallet balance"
+            value={formatCurrency(user?.walletBalance)}
+            Icon={IndianRupee}
+            delta="Tap to add funds"
+          />
+        </Link>
         <Metric
           label="Your recent orders"
           value={`${recentOrders.length}`}
@@ -117,7 +115,7 @@ export default function DashboardPage() {
           label="Popular items"
           value={`${popularItems.length}`}
           Icon={Clock3}
-          delta="Trending in this canteen"
+          delta="Marked popular by canteen"
         />
       </div>
 
@@ -146,7 +144,7 @@ export default function DashboardPage() {
 
       <div className="section-title">
         <h2>Popular right now</h2>
-        <p>Student favourites from {currentCanteen.name}.</p>
+        <p>Popular items at {currentCanteen.name}.</p>
       </div>
       {popularItems.length === 0 ? (
         <div className="empty-state">This canteen has not marked any popular items yet.</div>
@@ -174,7 +172,8 @@ export default function DashboardPage() {
 
       {recentOrders.length === 0 && (
         <div className="section-title second">
-          <Heading title="No orders yet" sub="Place your first order to get started!" />
+          <h2>No orders yet</h2>
+          <p>Browse the menu to place an order.</p>
         </div>
       )}
     </section>

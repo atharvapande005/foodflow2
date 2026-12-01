@@ -6,7 +6,14 @@ interface AuthContextType {
   token: string | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
-  register: (data: { name: string; email: string; password: string; role?: string; phone?: string }) => Promise<void>;
+  register: (data: {
+    name: string;
+    email: string;
+    password: string;
+    role?: string;
+    phone?: string;
+    studentId?: string;
+  }) => Promise<void>;
   registerOwner: (data: { name: string; email: string; password: string; phone?: string }) => Promise<void>;
   updateProfile: (data: {
     name?: string;
@@ -73,7 +80,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     persistSession(res.data.token, res.data.user);
   };
 
-  const register = async (data: { name: string; email: string; password: string; role?: string; phone?: string }) => {
+  const register = async (data: {
+    name: string;
+    email: string;
+    password: string;
+    role?: string;
+    phone?: string;
+    studentId?: string;
+  }) => {
     const res = await authAPI.register(data);
     persistSession(res.data.token, res.data.user);
   };

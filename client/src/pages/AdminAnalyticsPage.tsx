@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import Heading from "@/components/Heading";
 import Metric from "@/components/Metric";
 import { analyticsAPI } from "@/lib/api";
-import { IndianRupee, PackageCheck, Users } from "lucide-react";
+import { Banknote, IndianRupee, PackageCheck, Users, Wallet } from "lucide-react";
 
 interface SalesData {
   dailySales: { _id: string; revenue: number; orders: number }[];
@@ -29,7 +29,7 @@ export default function AdminAnalyticsPage() {
 
   return (
     <section className="page">
-      <Heading title="Canteen analytics" sub="A clean snapshot of your canteen performance." />
+      <Heading title="Canteen analytics" sub="Sales, top items and payment methods." />
       <div className="chips">
         {[7, 14, 30].map((d) => (
           <button key={d} className={days === d ? "chip on" : "chip"} onClick={() => setDays(d)}>
@@ -90,7 +90,9 @@ export default function AdminAnalyticsPage() {
               <div className="menu-list">
                 {data.paymentMethodStats.map((pm) => (
                   <div key={pm._id}>
-                    <span className="mini-food">{pm._id === "WALLET" ? "💰" : "💵"}</span>
+                    <span className="mini-food">
+                      {pm._id === "WALLET" ? <Wallet size={18} aria-hidden="true" /> : <Banknote size={18} aria-hidden="true" />}
+                    </span>
                     <div>
                       <b>{pm._id}</b>
                       <small>{pm.count} orders · ₹{pm.total.toLocaleString()}</small>

@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { Camera, KeyRound, Save, ShieldCheck } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { Camera, KeyRound, LogOut, Save, ShieldCheck, Wallet } from "lucide-react";
 import Heading from "@/components/Heading";
 import Avatar from "@/components/Avatar";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/lib/toast";
 import { uploadAPI } from "@/lib/api";
+import { formatCurrency } from "@/lib/utils";
 
 const roleLabels: Record<string, string> = {
   ADMIN: "Platform administrator",
@@ -15,8 +17,9 @@ const roleLabels: Record<string, string> = {
 };
 
 export default function ProfilePage() {
-  const { user, updateProfile } = useAuth();
+  const { user, updateProfile, logout } = useAuth();
   const { toast } = useToast();
+  const navigate = useNavigate();
   const [name, setName] = useState(user?.name || "");
   const [email, setEmail] = useState(user?.email || "");
   const [phone, setPhone] = useState(user?.phone || "");
@@ -194,13 +197,31 @@ export default function ProfilePage() {
             )}
             <div className="status-row">
               <span>Wallet balance</span>
-              <strong>₹{user.walletBalance ?? 0}</strong>
+              <strong>{formatCurrency(user.walletBalance)}</strong>
             </div>
             <div className="status-row">
               <span>Email</span>
               <strong>{user.email}</strong>
             </div>
           </div>
+
+          {user.role !== "ADMIN" && user.role !== "CANTEEN_OPERATOR" && (
+            <div className="form-actions">
+              <Link to="/wallet" className="secondary">
+                <Wallet size={15} aria-hidden="true" /> Open wallet
+              </Link>
+              <button
+                type="button"
+                className="secondary"
+                onClick={() => {
+                  logout();
+                  navigate("/");
+                }}
+              >
+                <LogOut size={15} aria-hidden="true" /> Sign out
+              </button>
+            </div>
+          )}
 
           <h3 className="form-section-title">Change password</h3>
           <form onSubmit={changePassword}>

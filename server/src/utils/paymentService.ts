@@ -54,6 +54,8 @@ export async function markOnlinePaymentPaid(
     {
       $set: {
         paymentStatus: "PAID",
+        status: "COMPLETED",
+        completedAt: new Date(),
         paidAt: new Date(),
         razorpayPaymentId,
         razorpaySignature: signature || null,

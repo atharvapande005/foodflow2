@@ -199,15 +199,18 @@ export default function AdminCanteensPage() {
         />
       </div>
 
-      <div className="search-bar canteen-search">
-        <Search size={17} />
-        <input
-          className="menu-search"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder="Search canteens by name, code or college…"
-        />
-      </div>
+      <label className="search-field">
+        <span className="search-label-text">Search canteens</span>
+        <div className="search-bar canteen-search">
+          <Search size={17} aria-hidden="true" />
+          <input
+            className="menu-search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search canteens by name, code or college…"
+          />
+        </div>
+      </label>
 
       <div className="two admin-canteen-grid">
         <div className="panel table-wrap">
@@ -262,8 +265,13 @@ export default function AdminCanteensPage() {
                         <button className="table-btn" onClick={() => toggleActive(canteen)}>
                           {canteen.isActive ? "Deactivate" : "Activate"}
                         </button>
-                        <button className="trash" onClick={() => remove(canteen)} title="Delete canteen">
-                          <Trash2 size={15} />
+                        <button
+                          className="trash"
+                          onClick={() => remove(canteen)}
+                          title="Delete canteen"
+                          aria-label={`Delete ${canteen.name}`}
+                        >
+                          <Trash2 size={15} aria-hidden="true" />
                         </button>
                       </div>
                     </td>

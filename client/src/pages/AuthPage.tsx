@@ -1,13 +1,15 @@
 import { useState } from "react";
-import { ArrowRight, BarChart3, Clock3, GraduationCap, PackageCheck, Sparkles, Store } from "lucide-react";
+import { ArrowRight, GraduationCap, Store } from "lucide-react";
 import Brand from "@/components/Brand";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/lib/toast";
+import { usePageTitle } from "@/lib/usePageTitle";
 
 export default function AuthPage() {
   const { login, register, registerOwner } = useAuth();
   const { toast } = useToast();
   const [mode, setMode] = useState<"login" | "register">("login");
+  usePageTitle(mode === "login" ? "Sign in" : "Create account");
   const [accountType, setAccountType] = useState<"student" | "owner">("student");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -78,33 +80,17 @@ export default function AuthPage() {
       <section className="auth-left">
         <Brand />
         <div className="auth-copy">
-          <span className="eyebrow">
-            <Sparkles size={13} />
-            MULTI-CANTEEN CAMPUS FOOD PLATFORM
-          </span>
-          <h1>
-            Every canteen.
-            <br />
-            <em>One flow.</em>
-          </h1>
-          <p>Order ahead from your favourite campus canteen, or run your own branded canteen with FoodFlow.</p>
-          <div className="points">
-            <span>
-              <PackageCheck size={17} />
-              Live order tracking
-            </span>
-            <span>
-              <Store size={17} />
-              Independent canteen branding
-            </span>
-            <span>
-              <BarChart3 size={17} />
-              Canteen-level insights
-            </span>
-            <span>
-              <Clock3 size={17} />
-              Faster pickup workflow
-            </span>
+          <h1>Order your canteen food before you reach the counter.</h1>
+          <p>Pay online or from your wallet, get a token, and collect your food.</p>
+          <div className="auth-photo-wrap">
+            <img
+              src="/images/login-food.jpg"
+              alt="Fresh campus canteen meal"
+              className="auth-photo"
+              onError={(e) => {
+                e.currentTarget.parentElement?.classList.add("is-missing");
+              }}
+            />
           </div>
         </div>
       </section>
@@ -113,14 +99,14 @@ export default function AuthPage() {
           <div className="mobile-brand">
             <Brand />
           </div>
-          <small>{mode === "login" ? "WELCOME BACK" : "GET STARTED"}</small>
+          <small>{mode === "login" ? "SIGN IN" : "NEW ACCOUNT"}</small>
           <h2>{mode === "login" ? "Sign in to your account" : "Create your account"}</h2>
           <p className="muted">
             {mode === "login"
-              ? "Enter your credentials to access your account."
+              ? "Enter your email and password."
               : accountType === "owner"
-                ? "Register as a canteen owner and build your canteen identity."
-                : "Join your campus food network and start ordering."}
+                ? "Create an owner account to manage your canteen."
+                : "Create a student account to order from campus canteens."}
           </p>
 
           {mode === "register" && (

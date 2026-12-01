@@ -56,7 +56,7 @@ export default function AdminUsersPage() {
 
   return (
     <section className="page">
-      <Heading title="Users & roles" sub="Overview of the campus food community." />
+      <Heading title="Users & roles" sub="Manage student, owner and admin accounts." />
       <div className="role-cards four">
         <div>
           <span>Students</span>
@@ -115,6 +115,7 @@ export default function AdminUsersPage() {
                   <td>
                     <select
                       className="role-select"
+                      aria-label={`Role for ${u.name}`}
                       value={u.role}
                       onChange={(e) => changeRole(u, e.target.value)}
                     >

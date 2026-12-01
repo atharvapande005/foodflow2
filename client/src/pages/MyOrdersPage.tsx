@@ -40,7 +40,7 @@ export default function MyOrdersPage() {
 
   return (
     <section className="page">
-      <Heading title="My orders" sub="Track your canteen orders across the whole campus." />
+      <Heading title="My orders" sub="Active and past orders." />
       <div className="chips">
         <button className={filter === "ALL" ? "chip on" : "chip"} onClick={() => setFilter("ALL")}>
           All canteens

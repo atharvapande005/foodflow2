@@ -73,7 +73,7 @@ export default function AdminOrdersPage() {
 
   return (
     <section className="page">
-      <Heading title="Platform order control" sub="Every order across every canteen, with global admin authority." />
+      <Heading title="Platform order control" sub="View and update orders across all canteens." />
 
       <div className="filter-row">
         <div className="chips">

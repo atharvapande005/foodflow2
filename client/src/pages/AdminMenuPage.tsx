@@ -171,8 +171,13 @@ export default function AdminMenuPage() {
                     <button className="availability" onClick={() => toggleAvailability(item)}>
                       {item.available ? "Available" : "Hidden"}
                     </button>
-                    <button className="trash" onClick={() => deleteItem(item)}>
-                      <Trash2 size={15} />
+                    <button
+                      className="trash"
+                      onClick={() => deleteItem(item)}
+                      title="Delete item"
+                      aria-label={`Delete ${item.name}`}
+                    >
+                      <Trash2 size={15} aria-hidden="true" />
                     </button>
                   </div>
                 ))

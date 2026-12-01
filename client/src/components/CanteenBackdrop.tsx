@@ -24,7 +24,7 @@ export default function CanteenBackdrop({ canteen }: { canteen: Canteen | null }
         <div
           className="canteen-bg canteen-bg-fallback"
           style={{
-            opacity: Math.max(branding.backgroundOpacity, 0.25),
+            opacity: Math.min(branding.backgroundOpacity, 0.12),
             backgroundImage: `linear-gradient(135deg, ${branding.secondaryColor}, ${branding.primaryColor})`,
           }}
         />

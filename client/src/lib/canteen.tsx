@@ -123,7 +123,7 @@ export function defaultBranding() {
     primaryColor: "#70452B",
     secondaryColor: "#493021",
     accentColor: "#D98236",
-    buttonColor: "#D98236",
+    buttonColor: "#A85A1A",
     logoScale: 1,
   };
 }

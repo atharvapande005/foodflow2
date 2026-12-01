@@ -22,7 +22,12 @@ export default function Header() {
     <header className="top" style={{ justifyContent: "flex-end" }}>
       <div className="top-actions">
         {isStudent && <CanteenSwitcher variant="header" />}
-        <button className="profile" onClick={openProfile} title="My profile">
+        <button
+          className="profile"
+          onClick={openProfile}
+          title="My profile"
+          aria-label={`Open profile (${user.name})`}
+        >
           <Avatar name={user.name} src={user.avatar} />
           <span>{user.name}</span>
         </button>

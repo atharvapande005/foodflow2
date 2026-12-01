@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ImagePlus, Pencil, Plus, Save, Store, Trash2, X } from "lucide-react";
+import { ImagePlus, Pencil, Plus, Save, Store, Tag, Trash2, X } from "lucide-react";
 import Heading from "@/components/Heading";
 import { CanteenIdentity } from "@/components/CanteenIdentity";
 import { useToast } from "@/lib/toast";
@@ -435,11 +435,21 @@ export default function OwnerMenuPage() {
                   <button className="availability" onClick={() => toggleAvailability(item)}>
                     {item.available ? "Available" : "Hidden"}
                   </button>
-                  <button className="table-btn" onClick={() => startEdit(item)} title="Edit item">
-                    <Pencil size={14} />
+                  <button
+                    className="table-btn"
+                    onClick={() => startEdit(item)}
+                    title="Edit item"
+                    aria-label={`Edit ${item.name}`}
+                  >
+                    <Pencil size={14} aria-hidden="true" />
                   </button>
-                  <button className="trash" onClick={() => remove(item)} title="Delete item">
-                    <Trash2 size={15} />
+                  <button
+                    className="trash"
+                    onClick={() => remove(item)}
+                    title="Delete item"
+                    aria-label={`Delete ${item.name}`}
+                  >
+                    <Trash2 size={15} aria-hidden="true" />
                   </button>
                 </div>
               ))
@@ -476,16 +486,28 @@ export default function OwnerMenuPage() {
           ) : (
             categories.map((category) => (
               <div key={category}>
-                <span className="mini-food">🏷️</span>
+                <span className="mini-food">
+                  <Tag size={16} aria-hidden="true" />
+                </span>
                 <div>
                   <b>{category}</b>
                   <small>{menu.filter((item) => item.category === category).length} item(s)</small>
                 </div>
-                <button className="table-btn" onClick={() => renameCategory(category)} title="Rename category">
-                  <Pencil size={14} />
+                <button
+                  className="table-btn"
+                  onClick={() => renameCategory(category)}
+                  title="Rename category"
+                  aria-label={`Rename ${category}`}
+                >
+                  <Pencil size={14} aria-hidden="true" />
                 </button>
-                <button className="trash" onClick={() => removeCategory(category)} title="Delete category">
-                  <Trash2 size={15} />
+                <button
+                  className="trash"
+                  onClick={() => removeCategory(category)}
+                  title="Delete category"
+                  aria-label={`Delete ${category}`}
+                >
+                  <Trash2 size={15} aria-hidden="true" />
                 </button>
               </div>
             ))

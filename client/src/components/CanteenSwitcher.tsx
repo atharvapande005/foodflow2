@@ -12,7 +12,7 @@ export default function CanteenSwitcher({ variant = "sidebar" }: { variant?: "si
       <Link to="/canteens" className="header-canteen" style={{ borderColor: currentCanteen?.branding.primaryColor }}>
         <span
           className="header-canteen-dot"
-          style={{ background: currentCanteen?.branding.primaryColor || "#1e9a64" }}
+          style={{ background: currentCanteen?.branding.primaryColor || "#70452B" }}
         />
         <span>{currentCanteen?.name || "Choose canteen"}</span>
         <small>switch</small>

@@ -30,7 +30,7 @@ export default function AdminOverviewPage() {
 
   return (
     <section className="page">
-      <Heading title="Canteen overview" sub="Everything you need to see the flow at a glance." />
+      <Heading title="Canteen overview" sub="Orders, revenue and canteens today." />
       <div className="metrics four">
         <Metric label="Today's revenue" value={formatCurrency(stats.todayRevenue)} Icon={IndianRupee} delta={`${stats.revenueDelta} from yesterday`} />
         <Metric label="Orders today" value={`${stats.todayOrders}`} Icon={ShoppingCart} delta={`${stats.pendingOrders} pending now`} />
@@ -69,7 +69,7 @@ export default function AdminOverviewPage() {
           )}
         </div>
         <div className="signal">
-          <span className="eyebrow dark">STATUS BREAKDOWN</span>
+          <span className="eyebrow">STATUS BREAKDOWN</span>
           <h2>Order flow today</h2>
           <div className="status-list">
             {Object.entries(stats.statusBreakdown).map(([status, count]) => (

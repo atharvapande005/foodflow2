@@ -308,11 +308,19 @@ export default function CashPaymentsPage() {
               <div className="cash-line" key={line.item._id}>
                 <b>{line.item.name}</b>
                 <span className="qty-controls">
-                  <button type="button" onClick={() => changeQuantity(line.item._id, -1)}>
+                  <button
+                    type="button"
+                    aria-label={`Decrease ${line.item.name}`}
+                    onClick={() => changeQuantity(line.item._id, -1)}
+                  >
                     −
                   </button>
                   <span>{line.quantity}</span>
-                  <button type="button" onClick={() => changeQuantity(line.item._id, 1)}>
+                  <button
+                    type="button"
+                    aria-label={`Increase ${line.item.name}`}
+                    onClick={() => changeQuantity(line.item._id, 1)}
+                  >
                     +
                   </button>
                 </span>

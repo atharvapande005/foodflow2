@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { ArrowRight, CheckCircle2, CreditCard, Store, Wallet } from "lucide-react";
+import { ArrowRight, CheckCircle2, CreditCard, Store, Wallet, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import FoodCard, { CartBar } from "@/components/FoodCard";
 import { CanteenIdentity } from "@/components/CanteenIdentity";
@@ -47,6 +47,7 @@ export default function MenuPage() {
   const [paymentMethod, setPaymentMethod] = useState<"WALLET" | "ONLINE">("WALLET");
   const [onlineConfigured, setOnlineConfigured] = useState<boolean | null>(null);
   const [successOrder, setSuccessOrder] = useState<PlacedOrder | null>(null);
+  const [cartOpen, setCartOpen] = useState(false);
 
   const canteenId = currentCanteen?._id;
 
@@ -115,7 +116,8 @@ export default function MenuPage() {
   }
 
   const isClosed = !currentCanteen.isActive || !currentCanteen.settings.acceptingOrders;
-  const cartTotal = cart.reduce((sum, entry) => sum + entry.item.price * entry.quantity, 0);
+  const cartTotal = cart.reduce((sum, entry) => sum + (Number(entry.item.price) || 0) * entry.quantity, 0);
+  const walletBalance = Number.isFinite(Number(user?.walletBalance)) ? Number(user?.walletBalance) : 0;
 
   const addToCart = (item: MenuItem) => {
     if (isClosed) {
@@ -142,7 +144,28 @@ export default function MenuPage() {
     toast(`${item.name} added to cart`);
   };
 
-  const clearCart = () => setCart([]);
+  const updateCartQty = (item: MenuItem, delta: number) => {
+    setCart((prev) => {
+      const existing = prev.find((e) => e.item._id === item._id);
+      if (!existing) return prev;
+      const nextQty = existing.quantity + delta;
+      if (nextQty <= 0) {
+        const next = prev.filter((e) => e.item._id !== item._id);
+        if (next.length === 0) setCartOpen(false);
+        return next;
+      }
+      if (typeof item.stock === "number" && nextQty > item.stock) {
+        toast(`Only ${item.stock} of ${item.name} available`);
+        return prev;
+      }
+      return prev.map((e) => (e.item._id === item._id ? { ...e, quantity: nextQty } : e));
+    });
+  };
+
+  const clearCart = () => {
+    setCart([]);
+    setCartOpen(false);
+  };
 
   const handleOnlinePayment = async (items: { menuItem: string; quantity: number }[]) => {
     const created = await paymentAPI.createOnlineOrder({
@@ -177,7 +200,7 @@ export default function MenuPage() {
       description: `FoodFlow order ${created.data.order.orderNumber}`,
       order_id: created.data.payment.razorpayOrderId,
       prefill: { name: user?.name, email: user?.email, contact: user?.phone },
-      theme: { color: currentCanteen.branding?.buttonColor || "#D98236" },
+      theme: { color: currentCanteen.branding?.buttonColor || "#A85A1A" },
       handler: async (response) => {
         settled = true;
         try {
@@ -219,6 +242,7 @@ export default function MenuPage() {
         },
       },
     });
+    setCartOpen(false);
     checkout.open();
   };
 
@@ -248,7 +272,9 @@ export default function MenuPage() {
         items,
         paymentMethod: "WALLET",
       });
-      updateWallet(res.data.walletBalance);
+      if (typeof res.data.walletBalance === "number" && Number.isFinite(res.data.walletBalance)) {
+        updateWallet(res.data.walletBalance);
+      }
       setSuccessOrder({
         orderNumber: res.data.order.orderNumber,
         token: res.data.order.token,
@@ -257,12 +283,13 @@ export default function MenuPage() {
         paymentStatus: res.data.order.paymentStatus,
       });
       setCart([]);
+      setCartOpen(false);
       toast(`Order ${res.data.order.orderNumber} placed! Token ${tokenText(res.data.order.token)}.`);
       refreshMenu();
+      setPlacing(false);
     } catch (err: unknown) {
       toast(errorMessage(err, "Failed to place order"));
       refreshMenu();
-    } finally {
       setPlacing(false);
     }
   };
@@ -313,14 +340,17 @@ export default function MenuPage() {
       )}
 
       <div className="search-bar">
-        <input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search menu items…"
-          className="menu-search"
-        />
+        <label className="search-field">
+          <span className="search-label-text">Search menu</span>
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search menu items…"
+            className="menu-search"
+          />
+        </label>
       </div>
-      <div className="chips">
+      <div className="chips menu-chips">
         {categories.map((cat) => (
           <button
             key={cat}
@@ -344,11 +374,28 @@ export default function MenuPage() {
       )}
 
       {cart.length > 0 && !placing && (
-        <div className="panel" style={{ marginBottom: 90 }}>
+        <div id="menu-cart-panel" className="panel menu-cart-panel">
           <div className="panel-head">
             <div>
-              <h2>Payment method</h2>
-              <p>Wallet is deducted instantly. Online uses Razorpay and is verified on our server.</p>
+              <h2>Your cart</h2>
+              <p>Review your items and choose how to pay.</p>
+            </div>
+            <button type="button" className="secondary" onClick={clearCart}>
+              Clear
+            </button>
+          </div>
+          <div className="menu-cart-items">
+            {cart.map(({ item, quantity }) => (
+              <div key={item._id} className="menu-cart-line">
+                <span>
+                  {item.name} × {quantity}
+                </span>
+                <b>{formatCurrency(item.price * quantity)}</b>
+              </div>
+            ))}
+            <div className="menu-cart-total">
+              <span>Total</span>
+              <b>{formatCurrency(cartTotal)}</b>
             </div>
           </div>
           <div className="roles" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -357,7 +404,7 @@ export default function MenuPage() {
               className={paymentMethod === "WALLET" ? "on" : ""}
               onClick={() => setPaymentMethod("WALLET")}
             >
-              <Wallet size={14} /> Wallet · ₹{user?.walletBalance ?? 0}
+              <Wallet size={14} /> Wallet · {formatCurrency(walletBalance)}
             </button>
             <button
               type="button"
@@ -370,18 +417,116 @@ export default function MenuPage() {
               {onlineConfigured === false ? " (unavailable)" : ""}
             </button>
           </div>
+          {paymentMethod === "WALLET" && walletBalance < cartTotal && (
+            <p className="field-hint" style={{ marginTop: 8, color: "var(--error)" }}>
+              Wallet balance ({formatCurrency(walletBalance)}) is below the total ({formatCurrency(cartTotal)}). Add funds in Wallet or pay online.
+            </p>
+          )}
           {paymentMethod === "ONLINE" && (
             <p className="field-hint" style={{ marginTop: 8 }}>
               You will be redirected to Razorpay to complete the payment. The order is only marked paid after the
               server verifies the signature and amount.
             </p>
           )}
+          <div className="form-actions">
+            <button
+              type="button"
+              className="primary full"
+              onClick={placeOrder}
+              disabled={placing || isClosed}
+            >
+              {placing ? "Placing…" : `Place order · ${formatCurrency(cartTotal)}`}
+              <ArrowRight size={15} />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {cartOpen && cart.length > 0 && (
+        <div className="modal-backdrop" onClick={() => setCartOpen(false)}>
+          <div className="modal" role="dialog" aria-modal="true" aria-label="Your cart" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-head">
+              <div>
+                <h2>Your cart</h2>
+                <p className="muted" style={{ margin: "2px 0 0" }}>{currentCanteen.name}</p>
+              </div>
+              <button type="button" className="icon" aria-label="Close cart" onClick={() => setCartOpen(false)}>
+                <X size={16} />
+              </button>
+            </div>
+
+            <div className="menu-cart-items">
+              {cart.map(({ item, quantity }) => (
+                <div key={item._id} className="menu-cart-line">
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <b style={{ display: "block" }}>{item.name}</b>
+                    <small className="muted">{formatCurrency(item.price)} each</small>
+                  </div>
+                  <div className="qty-controls">
+                    <button type="button" aria-label={`Decrease ${item.name}`} onClick={() => updateCartQty(item, -1)}>
+                      -
+                    </button>
+                    <span>{quantity}</span>
+                    <button type="button" aria-label={`Increase ${item.name}`} onClick={() => updateCartQty(item, 1)}>
+                      +
+                    </button>
+                  </div>
+                  <b style={{ minWidth: 56, textAlign: "right" }}>{formatCurrency(item.price * quantity)}</b>
+                </div>
+              ))}
+              <div className="menu-cart-total">
+                <span>Total</span>
+                <b>{formatCurrency(cartTotal)}</b>
+              </div>
+            </div>
+
+            <div className="roles" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <button
+                type="button"
+                className={paymentMethod === "WALLET" ? "on" : ""}
+                onClick={() => setPaymentMethod("WALLET")}
+              >
+                <Wallet size={14} /> Wallet · {formatCurrency(walletBalance)}
+              </button>
+              <button
+                type="button"
+                className={paymentMethod === "ONLINE" ? "on" : ""}
+                onClick={() => setPaymentMethod("ONLINE")}
+                disabled={onlineConfigured === false}
+                title={onlineConfigured === false ? "Razorpay keys are not configured on the server" : undefined}
+              >
+                <CreditCard size={14} /> Pay online
+                {onlineConfigured === false ? " (unavailable)" : ""}
+              </button>
+            </div>
+
+            {paymentMethod === "WALLET" && walletBalance < cartTotal && (
+              <p className="field-hint" style={{ marginTop: 8, color: "var(--error)" }}>
+                Wallet balance ({formatCurrency(walletBalance)}) is below the total ({formatCurrency(cartTotal)}). Add funds in Wallet or pay online.
+              </p>
+            )}
+
+            <div className="modal-actions">
+              <button type="button" className="secondary" onClick={clearCart} disabled={placing}>
+                Clear
+              </button>
+              <button
+                type="button"
+                className="primary"
+                onClick={placeOrder}
+                disabled={placing || isClosed}
+              >
+                {placing ? "Placing…" : `Place order · ${formatCurrency(cartTotal)}`}
+                <ArrowRight size={15} />
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
       <CartBar
         items={cart}
-        onClear={clearCart}
+        onViewCart={() => setCartOpen(true)}
         onPlaceOrder={placing || isClosed ? () => undefined : placeOrder}
         disabled={placing || isClosed}
         placing={placing}
