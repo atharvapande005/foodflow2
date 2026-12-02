@@ -25,9 +25,9 @@ function contrastAgainstWhite(hex: string): number | null {
   const full =
     clean.length === 3
       ? clean
-          .split("")
-          .map((ch) => ch + ch)
-          .join("")
+        .split("")
+        .map((ch) => ch + ch)
+        .join("")
       : clean;
   if (!/^[0-9a-fA-F]{6}$/.test(full)) return null;
   const [r, g, b] = [0, 2, 4].map((offset) => {
@@ -268,13 +268,13 @@ export default function OwnerBrandingPage() {
                 style={
                   branding.backgroundUrl
                     ? {
-                        backgroundImage: `url(${branding.backgroundUrl})`,
-                        backgroundPosition: branding.backgroundPosition,
-                        backgroundSize: branding.backgroundSize || "cover",
-                      }
+                      backgroundImage: `url(${branding.backgroundUrl})`,
+                      backgroundPosition: branding.backgroundPosition,
+                      backgroundSize: branding.backgroundSize || "cover",
+                    }
                     : {
-                        background: `linear-gradient(135deg, ${branding.secondaryColor}, ${branding.primaryColor})`,
-                      }
+                      background: `linear-gradient(135deg, ${branding.secondaryColor}, ${branding.primaryColor})`,
+                    }
                 }
               />
               <div className="upload-actions">
@@ -348,6 +348,32 @@ export default function OwnerBrandingPage() {
               </div>
               <Palette size={20} />
             </div>
+            <div className="chips" style={{ marginBottom: 14 }}>
+              <button
+                type="button"
+                className="chip"
+                onClick={() => setBranding((prev) => ({ ...prev, overlayColor: "#F8F4ED", overlayOpacity: 0.6 }))}
+              >
+                Strong light overlay (easiest to read)
+              </button>
+              <button
+                type="button"
+                className="chip"
+                onClick={() => setBranding((prev) => ({ ...prev, overlayColor: "#F8F4ED", overlayOpacity: 0.35 }))}
+              >
+                Light overlay
+              </button>
+              <button
+                type="button"
+                className="chip"
+                onClick={() => setBranding((prev) => ({ ...prev, overlayOpacity: 0 }))}
+              >
+                No overlay
+              </button>
+            </div>
+            <p className="field-hint">
+              Page text is dark, so a light overlay keeps it readable on a photo. A dark overlay makes text hard to read.
+            </p>
             <div className="form-grid">
               <label>
                 Overlay colour

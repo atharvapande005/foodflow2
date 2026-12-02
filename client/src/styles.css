@@ -4278,3 +4278,11 @@ td small {
     scroll-behavior: auto !important;
   }
 }
+
+/* On student pages the header lets the canteen photo show through. */
+.canteen-themed .top {
+  background: transparent;
+  backdrop-filter: none;
+  border-bottom: none;
+  position: relative;
+}
