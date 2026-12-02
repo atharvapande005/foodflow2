@@ -8,13 +8,17 @@ import { settingsAPI } from "@/lib/api";
  */
 export default function Brand({ usePlatformLogo = false }: { usePlatformLogo?: boolean }) {
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
+  const [logoFailed, setLogoFailed] = useState(false);
 
   useEffect(() => {
     if (!usePlatformLogo) return;
 
     let active = true;
     const applyLogo = (url: string | null) => {
-      if (active) setLogoUrl(url || null);
+      if (active) {
+        setLogoUrl(url || null);
+        setLogoFailed(false);
+      }
     };
 
     settingsAPI
@@ -37,8 +41,8 @@ export default function Brand({ usePlatformLogo = false }: { usePlatformLogo?: b
   return (
     <div className="brand">
       <span>
-        {usePlatformLogo && logoUrl ? (
-          <img className="brand-logo" src={logoUrl} alt="" />
+        {usePlatformLogo && logoUrl && !logoFailed ? (
+          <img className="brand-logo" src={logoUrl} alt="" onError={() => setLogoFailed(true)} />
         ) : (
           <ChefHat size={20} />
         )}
