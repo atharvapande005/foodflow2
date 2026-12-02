@@ -86,6 +86,7 @@ button {
 }
 
 @media (max-width: 800px) {
+
   .search input,
   input,
   select,
@@ -123,13 +124,7 @@ button {
   background: var(--bg);
 }
 
-.canteen-backdrop::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: rgba(248, 244, 237, 0.92);
-  pointer-events: none;
-}
+
 
 .canteen-bg {
   position: absolute;
@@ -1397,6 +1392,7 @@ label textarea:focus {
 }
 
 @media (max-width: 520px) {
+
   .metrics,
   .metrics.four {
     grid-template-columns: 1fr;
@@ -2681,6 +2677,7 @@ td small {
 }
 
 @media (max-width: 1100px) {
+
   .admin-grid,
   .two {
     grid-template-columns: 1fr;
@@ -2698,6 +2695,7 @@ td small {
 }
 
 @media (max-width: 520px) {
+
   .role-cards,
   .role-cards.four {
     grid-template-columns: 1fr;
@@ -3494,6 +3492,7 @@ td small {
 }
 
 @media (max-width: 1200px) {
+
   .branding-layout,
   .admin-canteen-grid,
   .menu-admin-grid,
@@ -3823,6 +3822,7 @@ td small {
 }
 
 @media (max-width: 520px) {
+
   .cash-menu-grid,
   .revenue-grid {
     grid-template-columns: 1fr;
@@ -4240,6 +4240,7 @@ td small {
    17. Animations & Reduced Motion
    ========================================================================== */
 @keyframes pulse {
+
   0%,
   100% {
     opacity: 1;
@@ -4267,6 +4268,7 @@ td small {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {
