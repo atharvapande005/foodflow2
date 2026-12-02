@@ -18,6 +18,7 @@ export default function CanteenBackdrop({ canteen }: { canteen: Canteen | null }
             backgroundImage: `url(${branding.backgroundUrl})`,
             opacity: branding.backgroundOpacity,
             backgroundPosition: branding.backgroundPosition || "center",
+            backgroundSize: branding.backgroundSize || "cover",
           }}
         />
       ) : (
