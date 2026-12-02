@@ -4286,3 +4286,15 @@ td small {
   border-bottom: none;
   position: relative;
 }
+
+/* Darker, bolder text on top of a canteen photo. */
+.canteen-themed .heading h1,
+.canteen-themed .section-title h2 {
+  color: #1A120C;
+}
+
+.canteen-themed .heading p,
+.canteen-themed .section-title p {
+  color: #2B2018;
+  font-weight: 600;
+}
