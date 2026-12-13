@@ -613,7 +613,8 @@ button {
   }
 
   .header-canteen {
-    display: none;
+    display: flex;
+    max-width: 150px;
   }
 
   .search {

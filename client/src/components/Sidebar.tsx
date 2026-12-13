@@ -13,6 +13,7 @@ import {
   UserRound,
   Building2,
   IndianRupee,
+  Wallet,
 } from "lucide-react";
 import Brand from "./Brand";
 import Avatar from "./Avatar";
@@ -49,7 +50,7 @@ const userLinks = [
   { to: "/canteens", label: "Canteens", icon: Store },
   { to: "/menu", label: "Menu", icon: Menu },
   { to: "/orders", label: "Orders", icon: PackageCheck },
-  { to: "/wallet", label: "Wallet", icon: BarChart3 },
+  { to: "/wallet", label: "Wallet", icon: Wallet },
   { to: "/profile", label: "Profile", icon: UserRound },
 ];
 
