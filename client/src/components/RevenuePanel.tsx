@@ -128,12 +128,12 @@ export default function RevenuePanel({ title, sub, canteenId, admin = false }: R
           <div className="panel-head">
             <div>
               <h2>Revenue by day</h2>
-              <p>Paid orders only. Cancelled and failed payments are excluded.</p>
+              <p>Paid orders only (cancelled and failed excluded)</p>
             </div>
-            <TrendingUp size={18} />
+            <TrendingUp size={18} strokeWidth={1.75} aria-hidden="true" />
           </div>
           {!data?.daily.length ? (
-            <div className="empty-inline">No paid orders in this period.</div>
+            <div className="empty-inline">No paid orders in this period</div>
           ) : (
             data.daily.map((day) => (
               <div className="bar-row" key={day.date}>
@@ -141,7 +141,7 @@ export default function RevenuePanel({ title, sub, canteenId, admin = false }: R
                 <div className="bar-track">
                   <div className="bar-fill" style={{ width: `${Math.max(2, (day.total / maxDaily) * 100)}%` }} />
                 </div>
-                <span style={{ textAlign: "right" }}>{formatCurrency(day.total)}</span>
+                <span className="num-col">{formatCurrency(day.total)}</span>
               </div>
             ))
           )}
@@ -151,16 +151,16 @@ export default function RevenuePanel({ title, sub, canteenId, admin = false }: R
           <div className="panel-head">
             <div>
               <h2>Payment split</h2>
-              <p>Cash, online and wallet are always reported separately.</p>
+              <p>Cash, online, and wallet totals</p>
             </div>
-            <IndianRupee size={18} />
+            <IndianRupee size={18} strokeWidth={1.75} aria-hidden="true" />
           </div>
           {(["CASH", "ONLINE", "WALLET"] as const).map((method) => {
             const row = data?.byMethod[method] || { total: 0, orders: 0 };
             return (
               <div className="status-row" key={method}>
                 <span>{method === "CASH" ? "Cash" : method === "ONLINE" ? "Online (Razorpay)" : "Wallet"}</span>
-                <strong>
+                <strong className="num-col">
                   {formatCurrency(row.total)} <small>({row.orders})</small>
                 </strong>
               </div>
@@ -170,15 +170,15 @@ export default function RevenuePanel({ title, sub, canteenId, admin = false }: R
       </div>
 
       {canteenId && (
-        <div className="panel" style={{ marginTop: 18 }}>
+        <div className="panel cash-panel-gap">
           <div className="panel-head">
             <div>
               <h2>Operating sessions</h2>
-              <p>Token sequences reset per session. Sessions are never deleted.</p>
+              <p>Tokens reset each time you start a new session</p>
             </div>
           </div>
           {!sessions.length ? (
-            <div className="empty-inline">No sessions yet. Start the canteen to begin a session.</div>
+            <div className="empty-inline">No sessions yet. Start the canteen to begin a session</div>
           ) : (
             <div className="table-wrap">
               <table>
@@ -188,8 +188,8 @@ export default function RevenuePanel({ title, sub, canteenId, admin = false }: R
                     <th>Closed</th>
                     <th>Status</th>
                     <th>Tokens</th>
-                    <th>Orders</th>
-                    <th>Revenue</th>
+                    <th className="num-col">Orders</th>
+                    <th className="num-col">Revenue</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -199,12 +199,12 @@ export default function RevenuePanel({ title, sub, canteenId, admin = false }: R
                       <td>{session.closedAt ? new Date(session.closedAt).toLocaleString() : "—"}</td>
                       <td>
                         <span className={`status ${session.status === "OPEN" ? "status-ready" : "status-completed"}`}>
-                          {session.status}
+                          {session.status === "OPEN" ? "Open" : "Closed"}
                         </span>
                       </td>
-                      <td>#{String(session.tokenCounter).padStart(3, "0")}</td>
-                      <td>{session.orders ?? 0}</td>
-                      <td>{formatCurrency(session.revenue ?? 0)}</td>
+                      <td className="num-col">#{String(session.tokenCounter).padStart(3, "0")}</td>
+                      <td className="num-col">{session.orders ?? 0}</td>
+                      <td className="num-col">{formatCurrency(session.revenue ?? 0)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -214,23 +214,23 @@ export default function RevenuePanel({ title, sub, canteenId, admin = false }: R
         </div>
       )}
 
-      <div className="admin-grid" style={{ marginTop: 18 }}>
+      <div className="admin-grid cash-panel-gap">
         <div className="panel">
           <div className="panel-head">
             <div>
               <h2>Top items</h2>
-              <p>By quantity sold in this period.</p>
+              <p>By quantity sold in this period</p>
             </div>
           </div>
           {!data?.topItems.length ? (
-            <div className="empty-inline">No item sales in this period.</div>
+            <div className="empty-inline">No item sales in this period</div>
           ) : (
             data.topItems.map((item) => (
               <div className="status-row" key={item.name}>
                 <span>
                   {item.name} <small>× {item.quantity}</small>
                 </span>
-                <strong>{formatCurrency(item.revenue)}</strong>
+                <strong className="num-col">{formatCurrency(item.revenue)}</strong>
               </div>
             ))
           )}
@@ -241,20 +241,20 @@ export default function RevenuePanel({ title, sub, canteenId, admin = false }: R
             <div className="panel-head">
               <div>
                 <h2>Revenue by canteen</h2>
-                <p>Platform-wide breakdown for administrators.</p>
+                <p>Breakdown across all canteens</p>
               </div>
             </div>
             {!canteens.length ? (
-              <div className="empty-inline">No canteen revenue in this period.</div>
+              <div className="empty-inline">No canteen revenue in this period</div>
             ) : (
               <div className="table-wrap">
                 <table>
                   <thead>
                     <tr>
                       <th>Canteen</th>
-                      <th>Cash</th>
-                      <th>Online</th>
-                      <th>Total</th>
+                      <th className="num-col">Cash</th>
+                      <th className="num-col">Online</th>
+                      <th className="num-col">Total</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -264,9 +264,9 @@ export default function RevenuePanel({ title, sub, canteenId, admin = false }: R
                           <b>{row.name}</b>
                           <small>{row.code}</small>
                         </td>
-                        <td>{formatCurrency(row.cash)}</td>
-                        <td>{formatCurrency(row.online)}</td>
-                        <td>{formatCurrency(row.total)}</td>
+                        <td className="num-col">{formatCurrency(row.cash)}</td>
+                        <td className="num-col">{formatCurrency(row.online)}</td>
+                        <td className="num-col">{formatCurrency(row.total)}</td>
                       </tr>
                     ))}
                   </tbody>

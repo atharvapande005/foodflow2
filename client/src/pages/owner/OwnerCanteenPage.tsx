@@ -147,7 +147,7 @@ export default function OwnerCanteenPage() {
       <div className="page-title-row">
         <Heading
           title={creating ? "Create a canteen" : "Canteen profile"}
-          sub="Your canteen identity, institution details and contact information."
+          sub="Your canteen identity, institution details, and contact info"
         />
         {!creating && (
           <button className="secondary" onClick={startNew}>

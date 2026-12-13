@@ -13,6 +13,10 @@ function customerName(order: Order): string {
   return order.guestName || (order.orderSource === "COUNTER" ? "Counter sale" : "Guest");
 }
 
+function labelCase(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
+}
+
 function ReceiptBody({ order, canteen }: { order: Order; canteen: Canteen }) {
   const logo = canteen.branding?.logoUrl;
   return (
@@ -24,7 +28,7 @@ function ReceiptBody({ order, canteen }: { order: Order; canteen: Canteen }) {
         {canteen.contact?.phone && <p>{canteen.contact.phone}</p>}
       </div>
       <div className="receipt-token">{tokenLabel(order.token)}</div>
-      <p style={{ textAlign: "center", margin: "0 0 6px" }}>Order {order.orderNumber}</p>
+      <p className="receipt-order-no">Order {order.orderNumber}</p>
       <table>
         <tbody>
           {order.items.map((item, index) => (
@@ -32,7 +36,7 @@ function ReceiptBody({ order, canteen }: { order: Order; canteen: Canteen }) {
               <td>
                 {item.name} × {item.quantity}
               </td>
-              <td style={{ textAlign: "right" }}>{formatCurrency(item.price * item.quantity)}</td>
+              <td className="num-col">{formatCurrency(item.price * item.quantity)}</td>
             </tr>
           ))}
         </tbody>
@@ -41,14 +45,14 @@ function ReceiptBody({ order, canteen }: { order: Order; canteen: Canteen }) {
         <span>Total</span>
         <span>{formatCurrency(order.totalAmount)}</span>
       </div>
-      <p style={{ margin: "6px 0 0" }}>
-        {order.paymentMethod} · {order.paymentStatus}
+      <p className="receipt-meta-line">
+        {labelCase(order.paymentMethod)} · {labelCase(order.paymentStatus)}
       </p>
-      <p style={{ margin: "2px 0 0" }}>Customer: {customerName(order)}</p>
-      <p style={{ margin: "2px 0 0" }}>{new Date(order.createdAt).toLocaleString()}</p>
+      <p className="receipt-meta-sub">Customer: {customerName(order)}</p>
+      <p className="receipt-meta-sub">{new Date(order.createdAt).toLocaleString()}</p>
       <div className="receipt-foot">
-        <p style={{ margin: 0 }}>Please keep this token and collect at the counter.</p>
-        <p style={{ margin: 0 }}>Thank you for ordering from FoodFlow.</p>
+        <p>Keep this token and collect at the counter</p>
+        <p>FoodFlow</p>
       </div>
     </>
   );
@@ -83,12 +87,12 @@ export default function ReceiptModal({
         <div className="modal-head">
           <div>
             <h2>Token receipt</h2>
-            <p style={{ margin: "4px 0 0", fontSize: 12, color: "var(--muted)" }}>
-              Use your browser or thermal printer dialog. Paper size is preset to 80mm.
+            <p className="modal-head-sub">
+              Works with your browser or 80mm thermal printer
             </p>
           </div>
           <button className="icon" onClick={onClose} aria-label="Close receipt">
-            <X size={16} />
+            <X size={16} strokeWidth={1.75} aria-hidden="true" />
           </button>
         </div>
 

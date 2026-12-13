@@ -23,7 +23,7 @@ export default function CanteenSwitcher({ variant = "sidebar" }: { variant?: "si
   return (
     <label className="side-canteen">
       <span>
-        <Store size={13} /> YOUR CANTEEN
+        <Store size={14} strokeWidth={1.75} aria-hidden="true" /> Your canteen
       </span>
       <select
         value={currentCanteen?._id || ""}

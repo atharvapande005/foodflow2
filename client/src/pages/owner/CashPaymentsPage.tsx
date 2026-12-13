@@ -21,6 +21,10 @@ function tokenText(token?: number | null): string {
   return `#${String(token).padStart(3, "0")}`;
 }
 
+function labelCase(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
+}
+
 interface CartLine {
   item: MenuItem;
   quantity: number;
@@ -218,7 +222,7 @@ export default function CashPaymentsPage() {
 
       <Heading
         title="Cash payments"
-        sub={`Record counter sales for ${currentCanteen.name}. Cash revenue is tracked separately from online payments.`}
+        sub={`Record walk-in counter sales for ${currentCanteen.name} and issue pickup tokens`}
       />
 
       <SessionBar canteenId={currentCanteen._id} onChanged={() => { loadSession(); loadOrders(); }} />
@@ -249,9 +253,9 @@ export default function CashPaymentsPage() {
           <div className="panel-head">
             <div>
               <h2>Counter menu</h2>
-              <p>Tap an item to add it to the counter cart.</p>
+              <p>Tap an item to add it to the counter cart</p>
             </div>
-            <ShoppingBasket size={18} />
+            <ShoppingBasket size={18} strokeWidth={1.75} aria-hidden="true" />
           </div>
           <div className="cash-menu-grid">
             {menu.map((item) => (
@@ -261,9 +265,7 @@ export default function CashPaymentsPage() {
                 onClick={() => addItem(item)}
                 disabled={!isOpen || !item.available || (typeof item.stock === "number" && item.stock <= 0)}
               >
-                <b>
-                  {item.emoji || "🍽️"} {item.name}
-                </b>
+                <b>{item.name}</b>
                 <span>
                   {item.category}
                   {typeof item.stock === "number" ? ` · ${item.stock} left` : " · unlimited"}
@@ -271,11 +273,11 @@ export default function CashPaymentsPage() {
                 <strong>{formatCurrency(item.price)}</strong>
               </button>
             ))}
-            {!menu.length && <div className="empty-inline">Add menu items before recording cash sales.</div>}
+            {!menu.length && <div className="empty-inline">Add menu items before recording cash sales</div>}
           </div>
 
           {lastOrder && (
-            <div className="token-card" style={{ marginTop: 18, marginBottom: 0 }}>
+            <div className="token-card cash-last-token">
               <div className="token-large">{tokenText(lastOrder.token)}</div>
               <div className="token-meta">
                 <strong>Last counter sale · {lastOrder.orderNumber}</strong>
@@ -283,9 +285,9 @@ export default function CashPaymentsPage() {
                   {formatCurrency(lastOrder.totalAmount)} · Cash {lastOrder.paymentStatus.toLowerCase()}
                 </span>
               </div>
-              <div style={{ marginLeft: "auto" }}>
+              <div className="token-actions">
                 <button className="btn-print" onClick={() => setReceiptOrder(lastOrder)}>
-                  <Printer size={14} /> Print token
+                  <Printer size={14} strokeWidth={1.75} aria-hidden="true" /> Print token
                 </button>
               </div>
             </div>
@@ -296,13 +298,13 @@ export default function CashPaymentsPage() {
           <div className="panel-head">
             <div>
               <h2>Counter cart</h2>
-              <p>Cash is collected before the order is recorded.</p>
+              <p>Collect cash before issuing the token</p>
             </div>
-            <Banknote size={18} />
+            <Banknote size={18} strokeWidth={1.75} aria-hidden="true" />
           </div>
 
           {!cart.length ? (
-            <div className="empty-inline">No items in the counter cart yet.</div>
+            <div className="empty-inline">No items in the counter cart yet</div>
           ) : (
             cart.map((line) => (
               <div className="cash-line" key={line.item._id}>
@@ -324,14 +326,14 @@ export default function CashPaymentsPage() {
                     +
                   </button>
                 </span>
-                <span>{formatCurrency(line.item.price * line.quantity)}</span>
+                <span className="num-col">{formatCurrency(line.item.price * line.quantity)}</span>
               </div>
             ))
           )}
 
           {cart.length > 0 && (
-            <button type="button" className="btn-small" onClick={() => setCart([])} style={{ marginTop: 10 }}>
-              <Trash2 size={13} /> Clear cart
+            <button type="button" className="btn-small cash-clear-btn" onClick={() => setCart([])}>
+              <Trash2 size={13} strokeWidth={1.75} aria-hidden="true" /> Clear cart
             </button>
           )}
 
@@ -355,21 +357,21 @@ export default function CashPaymentsPage() {
             <input value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Special instructions" />
           </label>
 
-          <button className="primary" type="submit" disabled={placing || !isOpen || !cart.length} style={{ width: "100%", justifyContent: "center" }}>
-            <Banknote size={15} /> {placing ? "Recording…" : `Collect ${formatCurrency(total)} & issue token`}
+          <button className="primary full" type="submit" disabled={placing || !isOpen || !cart.length}>
+            <Banknote size={15} strokeWidth={1.75} aria-hidden="true" /> {placing ? "Recording…" : `Collect ${formatCurrency(total)} & issue token`}
           </button>
         </form>
       </div>
 
-      <div className="panel" style={{ marginTop: 18 }}>
+      <div className="panel cash-panel-gap">
         <div className="panel-head">
           <div>
             <h2>Cash orders today</h2>
-            <p>Guest QR orders appear here until cash is collected.</p>
+            <p>Guest QR orders appear here until cash is collected</p>
           </div>
         </div>
         {!orders.length ? (
-          <div className="empty-inline">No cash orders recorded today.</div>
+          <div className="empty-inline">No cash orders recorded today</div>
         ) : (
           <div className="table-wrap">
             <table>
@@ -378,7 +380,7 @@ export default function CashPaymentsPage() {
                   <th>Token</th>
                   <th>Order</th>
                   <th>Customer</th>
-                  <th>Amount</th>
+                  <th className="num-col">Amount</th>
                   <th>Payment</th>
                   <th>Status</th>
                   <th>Actions</th>
@@ -399,22 +401,22 @@ export default function CashPaymentsPage() {
                         ? order.user.name
                         : order.guestName || (order.orderSource === "COUNTER" ? "Counter sale" : "Guest")}
                     </td>
-                    <td>{formatCurrency(order.totalAmount)}</td>
+                    <td className="num-col">{formatCurrency(order.totalAmount)}</td>
                     <td>
-                      <span className={`status ${getStatusColor(order.paymentStatus)}`}>{order.paymentStatus}</span>
+                      <span className={`status ${getStatusColor(order.paymentStatus)}`}>{labelCase(order.paymentStatus)}</span>
                     </td>
                     <td>
-                      <span className={`status ${getStatusColor(order.status)}`}>{order.status}</span>
+                      <span className={`status ${getStatusColor(order.status)}`}>{labelCase(order.status)}</span>
                     </td>
                     <td>
                       <div className="row-actions">
                         {order.paymentStatus === "PENDING" && (
                           <button className="btn-accept" onClick={() => markPaid(order)}>
-                            <Banknote size={13} /> Mark paid
+                            <Banknote size={14} strokeWidth={1.75} aria-hidden="true" /> Mark paid
                           </button>
                         )}
                         <button className="btn-print" onClick={() => setReceiptOrder(order)}>
-                          <Printer size={13} /> Receipt
+                          <Printer size={14} strokeWidth={1.75} aria-hidden="true" /> Receipt
                         </button>
                       </div>
                     </td>

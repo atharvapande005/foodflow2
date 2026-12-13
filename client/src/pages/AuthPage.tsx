@@ -40,7 +40,7 @@ export default function AuthPage() {
       } else {
         await register({ name, email, password, phone: phone || undefined, studentId: studentId.trim() });
       }
-      toast(mode === "login" ? "Welcome back!" : "Account created successfully");
+      toast(mode === "login" ? "Signed in" : "Account created");
     } catch (err: unknown) {
       const data = (err as { response?: { data?: { error?: string; errors?: Record<string, unknown> } } })?.response
         ?.data;
@@ -78,19 +78,37 @@ export default function AuthPage() {
   return (
     <div className="auth">
       <section className="auth-left">
-        <Brand />
-        <div className="auth-copy">
-          <h1>Order your canteen food before you reach the counter.</h1>
-          <p>Pay online or from your wallet, get a token, and collect your food.</p>
-          <div className="auth-photo-wrap">
-            <img
-              src="/images/login-food.jpg"
-              alt="Fresh campus canteen meal"
-              className="auth-photo"
-              onError={(e) => {
-                e.currentTarget.parentElement?.classList.add("is-missing");
-              }}
-            />
+        <div className="auth-left-inner">
+          <Brand />
+          <div className="auth-copy">
+            <h1>Skip the counter queue between classes</h1>
+            <p>Order ahead from your campus canteen, pay online or from your wallet, and pick up when your token is called.</p>
+            <div className="auth-photo-wrap">
+              <img
+                src="/images/login-food.jpg"
+                alt="Fresh campus canteen meal"
+                className="auth-photo"
+                onError={(e) => {
+                  e.currentTarget.parentElement?.classList.add("is-missing");
+                }}
+              />
+            </div>
+            <div className="auth-ticket-preview" aria-hidden="true">
+              <div className="auth-ticket-head">
+                <div>
+                  <span className="auth-ticket-canteen">Main Canteen</span>
+                  <span className="auth-ticket-sub">Counter pickup</span>
+                </div>
+                <span className="auth-ticket-status">Ready</span>
+              </div>
+              <div className="auth-ticket-body">
+                <span className="auth-ticket-number">#014</span>
+                <div className="auth-ticket-items">
+                  <strong>Masala Dosa × 1, Filter Coffee × 1</strong>
+                  <span>Paid via Wallet · ₹75</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -99,14 +117,13 @@ export default function AuthPage() {
           <div className="mobile-brand">
             <Brand />
           </div>
-          <small>{mode === "login" ? "SIGN IN" : "NEW ACCOUNT"}</small>
-          <h2>{mode === "login" ? "Sign in to your account" : "Create your account"}</h2>
+          <h2>{mode === "login" ? "Sign in" : "Create your account"}</h2>
           <p className="muted">
             {mode === "login"
-              ? "Enter your email and password."
+              ? "Use your email and password to order or manage a canteen"
               : accountType === "owner"
-                ? "Create an owner account to manage your canteen."
-                : "Create a student account to order from campus canteens."}
+                ? "Set up an owner account to manage your canteen"
+                : "Set up a student account to order from campus canteens"}
           </p>
 
           {mode === "register" && (
@@ -116,14 +133,14 @@ export default function AuthPage() {
                 className={accountType === "student" ? "on" : ""}
                 onClick={() => setAccountType("student")}
               >
-                <GraduationCap size={16} /> Student
+                <GraduationCap size={16} strokeWidth={1.75} aria-hidden="true" /> Student
               </button>
               <button
                 type="button"
                 className={accountType === "owner" ? "on" : ""}
                 onClick={() => setAccountType("owner")}
               >
-                <Store size={16} /> Canteen owner
+                <Store size={16} strokeWidth={1.75} aria-hidden="true" /> Canteen owner
               </button>
             </div>
           )}
@@ -136,7 +153,7 @@ export default function AuthPage() {
                   <input
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder={accountType === "owner" ? "Owner's full name" : "Your full name"}
+                    placeholder={accountType === "owner" ? "Owner name" : "Your name"}
                     required
                   />
                 </label>
@@ -145,7 +162,7 @@ export default function AuthPage() {
                   <input
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+91 XXXXX XXXXX"
+                    placeholder="Optional"
                   />
                 </label>
                 {accountType === "student" && (
@@ -154,7 +171,7 @@ export default function AuthPage() {
                     <input
                       value={studentId}
                       onChange={(e) => setStudentId(e.target.value)}
-                      placeholder="Your college ID"
+                      placeholder="e.g. 22CS1042"
                       maxLength={40}
                       required
                     />
@@ -178,7 +195,7 @@ export default function AuthPage() {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder={mode === "register" ? "Min 6 characters" : "Enter your password"}
+                placeholder={mode === "register" ? "At least 6 characters" : "Password"}
                 required
                 minLength={mode === "register" ? 6 : undefined}
               />
@@ -194,7 +211,7 @@ export default function AuthPage() {
                   : accountType === "owner"
                     ? "Create owner account"
                     : "Create account"}
-              <ArrowRight size={16} />
+              <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
             </button>
           </form>
           <div className="switch">
@@ -203,7 +220,7 @@ export default function AuthPage() {
           </div>
           {mode === "register" && accountType === "owner" && (
             <div className="auth-note">
-              Owner accounts can create and manage their own canteens. Administrator accounts are created by the platform.
+              Owner accounts manage canteens and menus. Platform admin accounts are issued separately.
             </div>
           )}
         </div>

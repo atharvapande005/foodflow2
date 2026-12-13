@@ -3,8 +3,19 @@ import Heading from "@/components/Heading";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/lib/toast";
 import { walletAPI, type Transaction } from "@/lib/api";
-import { formatCurrency, getStatusColor, timeAgo } from "@/lib/utils";
+import { formatCurrency, timeAgo } from "@/lib/utils";
 import { loadRazorpayScript } from "@/lib/razorpay";
+
+function formatTxType(type: string): string {
+  const normalized = type.toUpperCase();
+  if (normalized.includes("TOPUP") || normalized === "CREDIT") return "Top-up";
+  if (normalized.includes("REFUND")) return "Refund";
+  if (normalized.includes("DEBIT") || normalized.includes("ORDER") || normalized.includes("PAYMENT")) {
+    return "Order payment";
+  }
+  const clean = type.replace(/_/g, " ").toLowerCase();
+  return clean.charAt(0).toUpperCase() + clean.slice(1);
+}
 
 export default function WalletPage() {
   const { user, updateWallet } = useAuth();
@@ -73,7 +84,7 @@ export default function WalletPage() {
               updateWallet(balance.data.walletBalance);
             }
             setAmount("");
-            toast(`₹${val} added to wallet!`);
+            toast(`₹${val} added to your wallet`);
             await reloadTransactions();
           } catch (err: unknown) {
             toast(errorText(err, "Payment received but the wallet could not be updated. Contact the canteen."));
@@ -96,32 +107,36 @@ export default function WalletPage() {
 
   return (
     <section className="page">
-      <Heading title="My wallet" sub="Manage your canteen balance and transactions." />
+      <Heading title="My wallet" sub="Add money for faster checkout and track your balance" />
       <div className="wallet-card">
         <div className="wallet-balance">
-          <span className="eyebrow">AVAILABLE BALANCE</span>
+          <span className="eyebrow">Available balance</span>
           <h2>{formatCurrency(user?.walletBalance ?? 0)}</h2>
         </div>
         <div className="wallet-topup">
-          <label>
-            Top-up amount
-            <div className="topup-row">
-              <input
-                type="number"
-                min="10"
-                max="10000"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                placeholder="Enter amount"
-              />
-              <button className="primary" onClick={handleTopup} disabled={topping}>
-                {topping ? "Processing…" : "Add funds"}
-              </button>
-            </div>
-          </label>
+          <label htmlFor="wallet-topup-input">Top-up amount</label>
+          <div className="topup-row">
+            <input
+              id="wallet-topup-input"
+              type="number"
+              min="10"
+              max="10000"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              placeholder="Enter amount (₹10 – ₹10,000)"
+            />
+            <button className="primary" onClick={handleTopup} disabled={topping}>
+              {topping ? "Processing…" : "Add funds"}
+            </button>
+          </div>
           <div className="quick-amounts">
             {[50, 100, 200, 500].map((v) => (
-              <button key={v} className="chip" onClick={() => setAmount(String(v))}>
+              <button
+                key={v}
+                type="button"
+                className={amount === String(v) ? "chip on" : "chip"}
+                onClick={() => setAmount(String(v))}
+              >
                 ₹{v}
               </button>
             ))}
@@ -130,18 +145,18 @@ export default function WalletPage() {
       </div>
       <div className="section-title">
         <h2>Transaction history</h2>
-        <p>Your recent wallet activity.</p>
+        <p>Recent wallet activity</p>
       </div>
       {loading ? (
         <div className="loading">Loading…</div>
       ) : transactions.length === 0 ? (
-        <div className="empty-state">No transactions yet.</div>
+        <div className="empty-state">No transactions yet</div>
       ) : (
         <div className="transactions">
           {transactions.map((tx) => (
             <div key={tx._id} className="transaction">
-              <div>
-                <span className={`tx-type ${getStatusColor(tx.type)}`}>{tx.type.replace("_", " ")}</span>
+              <div className="tx-info">
+                <span className="tx-type">{formatTxType(tx.type)}</span>
                 <strong>{tx.description}</strong>
                 <small>{timeAgo(tx.createdAt)}</small>
               </div>
@@ -150,7 +165,7 @@ export default function WalletPage() {
                   {tx.amount >= 0 ? "+" : ""}
                   {formatCurrency(tx.amount)}
                 </strong>
-                <small>Balance: {formatCurrency(tx.balanceAfter)}</small>
+                <small>Balance {formatCurrency(tx.balanceAfter)}</small>
               </div>
             </div>
           ))}

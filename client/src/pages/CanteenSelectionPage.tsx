@@ -30,37 +30,39 @@ export default function CanteenSelectionPage() {
     <section className="page">
       <Heading
         title="Choose your canteen"
-        sub="Pick a canteen to view its menu."
+        sub="Pick a canteen to browse its menu and order"
       />
-      <label className="search-field">
-        <span className="search-label-text">Search canteens</span>
-        <div className="search-bar canteen-search">
-          <Search size={17} aria-hidden="true" />
+      <div className="search-bar">
+        <div className="canteen-search">
+          <Search size={16} strokeWidth={1.75} aria-hidden="true" />
           <input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search canteens or colleges…"
+            placeholder="Search canteens or colleges"
+            aria-label="Search canteens"
             className="menu-search"
           />
         </div>
-      </label>
+      </div>
 
       {loading ? (
         <div className="loading">Loading canteens…</div>
       ) : filtered.length === 0 ? (
-        <div className="empty-state">
-          <Store size={28} style={{ marginBottom: 10 }} />
-          <p>No canteens match your search yet.</p>
+        <div className="empty-state canteen-empty">
+          <Store size={28} strokeWidth={1.5} aria-hidden="true" />
+          <p>No canteens match your search</p>
         </div>
       ) : (
         <div className="canteen-grid">
           {filtered.map((canteen) => {
             const branding = canteen.branding;
+            const isSelected = currentCanteen?._id === canteen._id;
+            const isOpen = canteen.isActive && canteen.settings.acceptingOrders;
             return (
               <article
                 key={canteen._id}
-                className={`canteen-card ${currentCanteen?._id === canteen._id ? "selected" : ""}`}
-                style={{ borderColor: currentCanteen?._id === canteen._id ? branding.primaryColor : undefined }}
+                className={`canteen-card ${isSelected ? "selected" : ""}`}
+                style={{ borderColor: isSelected ? branding.primaryColor : undefined }}
               >
                 <div
                   className="canteen-card-cover"
@@ -71,7 +73,7 @@ export default function CanteenSelectionPage() {
                           backgroundPosition: branding.backgroundPosition,
                         }
                       : {
-                          background: `linear-gradient(135deg, ${branding.secondaryColor}, ${branding.primaryColor})`,
+                          backgroundColor: branding.primaryColor,
                         }
                   }
                 >
@@ -79,8 +81,8 @@ export default function CanteenSelectionPage() {
                     className="canteen-card-cover-overlay"
                     style={{ background: branding.overlayColor, opacity: branding.overlayOpacity }}
                   />
-                  <span className={`status ${canteen.isActive && canteen.settings.acceptingOrders ? "status-ready" : "status-cancelled"}`}>
-                    {canteen.isActive && canteen.settings.acceptingOrders ? "Open" : "Closed"}
+                  <span className={`status ${isOpen ? "status-ready" : "status-cancelled"}`}>
+                    {isOpen ? "Open" : "Closed"}
                   </span>
                   <CanteenLogo canteen={canteen} size={58} className="canteen-card-logo" />
                 </div>
@@ -90,25 +92,27 @@ export default function CanteenSelectionPage() {
                   {(canteen.description || canteen.tagline) && (
                     <p>{canteen.description || canteen.tagline}</p>
                   )}
-                  <div className="canteen-card-meta">
-                    {canteen.institution?.building && (
-                      <span>
-                        <MapPin size={13} /> {canteen.institution.building}
-                      </span>
-                    )}
-                    {canteen.contact?.phone && (
-                      <span>
-                        <Phone size={13} /> {canteen.contact.phone}
-                      </span>
-                    )}
-                  </div>
+                  {(canteen.institution?.building || canteen.contact?.phone) && (
+                    <div className="canteen-card-meta">
+                      {canteen.institution?.building && (
+                        <span>
+                          <MapPin size={14} strokeWidth={1.75} aria-hidden="true" /> {canteen.institution.building}
+                        </span>
+                      )}
+                      {canteen.contact?.phone && (
+                        <span>
+                          <Phone size={14} strokeWidth={1.75} aria-hidden="true" /> {canteen.contact.phone}
+                        </span>
+                      )}
+                    </div>
+                  )}
                   <button
-                    className="primary full"
+                    className="primary full canteen-card-cta"
                     style={{ background: branding.buttonColor }}
                     onClick={() => enter(canteen._id)}
                   >
-                    {currentCanteen?._id === canteen._id ? "Continue to menu" : "Enter canteen"}
-                    <ArrowRight size={15} />
+                    {isSelected ? "Open menu" : "Browse menu"}
+                    <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" />
                   </button>
                 </div>
               </article>

@@ -3,7 +3,7 @@ import Heading from "@/components/Heading";
 import { useToast } from "@/lib/toast";
 import { useCanteen } from "@/lib/canteen";
 import { menuAPI, type MenuItem } from "@/lib/api";
-import { Plus, Trash2, Store } from "lucide-react";
+import { Plus, Trash2, Store, UtensilsCrossed } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
 
 export default function AdminMenuPage() {
@@ -91,7 +91,7 @@ export default function AdminMenuPage() {
 
   return (
     <section className="page">
-      <Heading title="Menu manager" sub="Update availability and pricing for any canteen." />
+      <Heading title="Menu manager" sub="Update availability and pricing for any canteen" />
 
       <div className="chips">
         {canteens.map((canteen) => (
@@ -107,14 +107,14 @@ export default function AdminMenuPage() {
 
       {!canteenId ? (
         <div className="empty-state canteen-empty">
-          <Store size={32} />
-          <p>Create a canteen first to manage a menu.</p>
+          <Store size={32} strokeWidth={1.5} aria-hidden="true" />
+          <p>Create a canteen first to manage a menu</p>
         </div>
       ) : (
         <div className="two">
           <div className="panel">
             <h2>Add menu item to {currentCanteen?.name}</h2>
-            <p>Items are scoped to the selected canteen.</p>
+            <p>Items are added to the selected canteen</p>
             <div className="form-stack">
               <label>
                 Name
@@ -142,10 +142,10 @@ export default function AdminMenuPage() {
               </div>
               <label>
                 Emoji
-                <input value={emoji} onChange={(e) => setEmoji(e.target.value)} placeholder="🍽️" style={{ width: 90 }} />
+                <input value={emoji} onChange={(e) => setEmoji(e.target.value)} placeholder="🍽️" style={{ width: 96 }} />
               </label>
               <button className="primary" onClick={addItem} disabled={adding}>
-                <Plus size={15} />
+                <Plus size={15} strokeWidth={1.75} aria-hidden="true" />
                 {adding ? "Adding…" : "Add item"}
               </button>
             </div>
@@ -160,25 +160,38 @@ export default function AdminMenuPage() {
               ) : (
                 menu.map((item) => (
                   <div key={item._id}>
-                    <span className="mini-food">{item.image ? <img src={item.image} alt="" /> : item.emoji}</span>
-                    <div>
+                    <span className="mini-food">
+                      {item.image ? (
+                        <img src={item.image} alt="" />
+                      ) : (
+                        <UtensilsCrossed size={16} strokeWidth={1.75} aria-hidden="true" />
+                      )}
+                    </span>
+                    <div className="menu-row-info">
                       <b>{item.name}</b>
                       <small>
                         {item.category} · {formatCurrency(item.price)}
-                        {typeof item.stock === "number" ? ` · ${item.stock} stock` : ""}
+                        {typeof item.stock === "number" ? ` · ${item.stock} in stock` : ""}
                       </small>
                     </div>
-                    <button className="availability" onClick={() => toggleAvailability(item)}>
-                      {item.available ? "Available" : "Hidden"}
-                    </button>
-                    <button
-                      className="trash"
-                      onClick={() => deleteItem(item)}
-                      title="Delete item"
-                      aria-label={`Delete ${item.name}`}
-                    >
-                      <Trash2 size={15} aria-hidden="true" />
-                    </button>
+                    <div className="menu-row-actions">
+                      <button
+                        type="button"
+                        className={`availability ${item.available ? "" : "is-hidden"}`}
+                        onClick={() => toggleAvailability(item)}
+                      >
+                        {item.available ? "Available" : "Hidden"}
+                      </button>
+                      <button
+                        type="button"
+                        className="trash"
+                        onClick={() => deleteItem(item)}
+                        title="Delete item"
+                        aria-label={`Delete ${item.name}`}
+                      >
+                        <Trash2 size={15} strokeWidth={1.75} aria-hidden="true" />
+                      </button>
+                    </div>
                   </div>
                 ))
               )}

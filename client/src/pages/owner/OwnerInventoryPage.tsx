@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AlertTriangle, Boxes, Check, PackageX, Store } from "lucide-react";
+import { Store, UtensilsCrossed } from "lucide-react";
 import Heading from "@/components/Heading";
-import Metric from "@/components/Metric";
 import { CanteenIdentity } from "@/components/CanteenIdentity";
 import { useToast } from "@/lib/toast";
 import { useCanteen } from "@/lib/canteen";
@@ -92,34 +91,38 @@ export default function OwnerInventoryPage() {
     <section className="page">
       <div className="canteen-menu-header">
         <CanteenIdentity canteen={currentCanteen} compact />
-        <span className="status status-ready">{currentCanteen.name}</span>
+        <div className="canteen-menu-status">
+          <small>{items.length} {items.length === 1 ? "item" : "items"}</small>
+        </div>
       </div>
       <Heading
         title="Inventory"
-        sub="Track stock, prevent sold-out items from being ordered and hide unavailable dishes."
+        sub="Track stock and hide dishes when they run out"
       />
 
-      <div className="metrics four">
-        <Metric label="Menu items" value={`${summary?.totalItems ?? 0}`} Icon={Boxes} delta="Across this canteen" />
-        <Metric label="Available" value={`${summary?.availableItems ?? 0}`} Icon={Check} delta="Visible to students" />
-        <Metric
-          label="Low stock"
-          value={`${summary?.lowStock ?? 0}`}
-          Icon={AlertTriangle}
-          delta="At or below threshold"
-        />
-        <Metric
-          label="Out of stock"
-          value={`${summary?.outOfStock ?? 0}`}
-          Icon={PackageX}
-          delta="Blocked from ordering"
-        />
+      <div className="cash-summary">
+        <div>
+          <span>Menu items</span>
+          <b>{summary?.totalItems ?? 0}</b>
+        </div>
+        <div>
+          <span>Available</span>
+          <b>{summary?.availableItems ?? 0}</b>
+        </div>
+        <div>
+          <span>Low stock</span>
+          <b>{summary?.lowStock ?? 0}</b>
+        </div>
+        <div>
+          <span>Out of stock</span>
+          <b>{summary?.outOfStock ?? 0}</b>
+        </div>
       </div>
 
       {loading ? (
         <div className="loading">Loading inventory…</div>
       ) : items.length === 0 ? (
-        <div className="empty-state">No menu items yet. Add items from Menu management.</div>
+        <div className="empty-state">No menu items yet. Add dishes from Menu management</div>
       ) : (
         <div className="panel table-wrap">
           <table>
@@ -128,7 +131,7 @@ export default function OwnerInventoryPage() {
                 <th>Item</th>
                 <th>Category</th>
                 <th>Stock</th>
-                <th>Alert at</th>
+                <th className="num-col">Alert at</th>
                 <th>Availability</th>
                 <th>Action</th>
               </tr>
@@ -141,11 +144,16 @@ export default function OwnerInventoryPage() {
                 return (
                   <tr key={item._id} className={out ? "row-out" : low ? "row-low" : ""}>
                     <td>
-                      <b>
-                        {item.image ? <img className="table-thumb" src={item.image} alt="" /> : item.emoji}{" "}
-                        {item.name}
-                      </b>
-                      <small>{item.category}</small>
+                      <div className="canteen-table-cell">
+                        <span className="mini-food">
+                          {item.image ? (
+                            <img src={item.image} alt="" />
+                          ) : (
+                            <UtensilsCrossed size={16} strokeWidth={1.75} aria-hidden="true" />
+                          )}
+                        </span>
+                        <b>{item.name}</b>
+                      </div>
                     </td>
                     <td>{item.category}</td>
                     <td>
@@ -160,16 +168,23 @@ export default function OwnerInventoryPage() {
                           setDrafts((prev) => ({ ...prev, [item._id]: event.target.value }))
                         }
                       />
-                      <small>{stock === null ? "Unlimited" : out ? "Out of stock" : low ? "Low stock" : "In stock"}</small>
+                      <small className={out ? "stock-state-out" : low ? "stock-state-low" : ""}>
+                        {stock === null ? "Unlimited" : out ? "Out of stock" : low ? "Low stock" : "In stock"}
+                      </small>
                     </td>
-                    <td>{item.lowStockThreshold ?? 5}</td>
+                    <td className="num-col">{item.lowStockThreshold ?? 5}</td>
                     <td>
-                      <button className="availability" onClick={() => toggleAvailability(item)}>
+                      <button
+                        type="button"
+                        className={`availability ${item.available ? "" : "is-hidden"}`}
+                        onClick={() => toggleAvailability(item)}
+                      >
                         {item.available ? "Available" : "Hidden"}
                       </button>
                     </td>
                     <td>
                       <button
+                        type="button"
                         className="table-btn"
                         disabled={savingId === item._id}
                         onClick={() => saveStock(item)}

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ImagePlus, Pencil, Plus, Save, Store, Tag, Trash2, X } from "lucide-react";
+import { ImagePlus, Pencil, Plus, Save, Store, Tag, Trash2, UtensilsCrossed, X } from "lucide-react";
 import Heading from "@/components/Heading";
 import { CanteenIdentity } from "@/components/CanteenIdentity";
 import { useToast } from "@/lib/toast";
@@ -269,21 +269,21 @@ export default function OwnerMenuPage() {
         <CanteenIdentity canteen={currentCanteen} compact />
         <span className="status status-ready">{menu.length} items</span>
       </div>
-      <Heading title="Menu management" sub={`Update prices, availability and photos for ${currentCanteen.name}.`} />
+      <Heading title="Menu management" sub={`Add dishes, update prices, and manage availability for ${currentCanteen.name}`} />
 
       <div className="two menu-admin-grid">
         <form className="panel" onSubmit={submit}>
           <div className="panel-head">
             <div>
               <h2>{editingId ? "Edit menu item" : "Add menu item"}</h2>
-              <p>Only this canteen's menu is affected.</p>
+              <p>{editingId ? "Update item details below" : "Add a dish to your menu"}</p>
             </div>
             {editingId ? (
               <button type="button" className="icon" onClick={resetForm} aria-label="Cancel edit">
-                <X size={16} />
+                <X size={16} strokeWidth={1.75} aria-hidden="true" />
               </button>
             ) : (
-              <Plus size={20} />
+              <Plus size={18} strokeWidth={1.75} aria-hidden="true" />
             )}
           </div>
 
@@ -363,11 +363,11 @@ export default function OwnerMenuPage() {
               Emoji
               <input value={form.emoji} onChange={(event) => setField("emoji", event.target.value)} placeholder="🍽️" />
             </label>
-            <label>
-              Item photo
-              <span className="upload-inline">
+            <div className="field-group">
+              <span className="field-label">Item photo</span>
+              <div className="upload-inline">
                 <label className="secondary upload-label small">
-                  <ImagePlus size={14} />
+                  <ImagePlus size={14} strokeWidth={1.75} aria-hidden="true" />
                   {uploading ? "Uploading…" : form.image ? "Replace photo" : "Upload photo"}
                   <input
                     type="file"
@@ -381,8 +381,8 @@ export default function OwnerMenuPage() {
                     Remove
                   </button>
                 )}
-              </span>
-            </label>
+              </div>
+            </div>
           </div>
 
           <div className="checkbox-row">
@@ -413,7 +413,7 @@ export default function OwnerMenuPage() {
 
         <div className="panel">
           <h2>Current menu ({menu.length})</h2>
-          <p>Manage availability from here. Stock levels live in Inventory.</p>
+          <p>Toggle availability here or update stock counts in Inventory</p>
           <div className="menu-list">
             {loading ? (
               <div className="loading">Loading…</div>
@@ -423,34 +423,46 @@ export default function OwnerMenuPage() {
               menu.map((item) => (
                 <div key={item._id}>
                   <span className="mini-food">
-                    {item.image ? <img src={item.image} alt="" /> : item.emoji}
+                    {item.image ? (
+                      <img src={item.image} alt="" />
+                    ) : (
+                      <UtensilsCrossed size={16} strokeWidth={1.75} aria-hidden="true" />
+                    )}
                   </span>
-                  <div>
+                  <div className="menu-row-info">
                     <b>{item.name}</b>
                     <small>
                       {item.category} · {formatCurrency(item.price)}
                       {typeof item.stock === "number" ? ` · ${item.stock} in stock` : ""}
                     </small>
                   </div>
-                  <button className="availability" onClick={() => toggleAvailability(item)}>
-                    {item.available ? "Available" : "Hidden"}
-                  </button>
-                  <button
-                    className="table-btn"
-                    onClick={() => startEdit(item)}
-                    title="Edit item"
-                    aria-label={`Edit ${item.name}`}
-                  >
-                    <Pencil size={14} aria-hidden="true" />
-                  </button>
-                  <button
-                    className="trash"
-                    onClick={() => remove(item)}
-                    title="Delete item"
-                    aria-label={`Delete ${item.name}`}
-                  >
-                    <Trash2 size={15} aria-hidden="true" />
-                  </button>
+                  <div className="menu-row-actions">
+                    <button
+                      type="button"
+                      className={`availability ${item.available ? "" : "is-hidden"}`}
+                      onClick={() => toggleAvailability(item)}
+                    >
+                      {item.available ? "Available" : "Hidden"}
+                    </button>
+                    <button
+                      type="button"
+                      className="table-btn"
+                      onClick={() => startEdit(item)}
+                      title="Edit item"
+                      aria-label={`Edit ${item.name}`}
+                    >
+                      <Pencil size={14} strokeWidth={1.75} aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      className="trash"
+                      onClick={() => remove(item)}
+                      title="Delete item"
+                      aria-label={`Delete ${item.name}`}
+                    >
+                      <Trash2 size={15} strokeWidth={1.75} aria-hidden="true" />
+                    </button>
+                  </div>
                 </div>
               ))
             )}
@@ -458,16 +470,16 @@ export default function OwnerMenuPage() {
         </div>
       </div>
 
-      <div className="panel" style={{ marginTop: 18 }}>
+      <div className="panel cash-panel-gap">
         <div className="panel-head">
           <div>
             <h2>Categories</h2>
-            <p>Create categories first, then assign items. Renaming a category updates its items automatically.</p>
+            <p>Organise dishes into menu tabs. Renaming updates all items in that category</p>
           </div>
         </div>
 
-        <form onSubmit={addCategory} className="filter-inline" style={{ marginBottom: 12 }}>
-          <label style={{ flex: 1 }}>
+        <form onSubmit={addCategory} className="filter-inline category-add-row">
+          <label className="category-input-field">
             New category
             <input
               value={newCategory}
@@ -476,41 +488,50 @@ export default function OwnerMenuPage() {
             />
           </label>
           <button className="secondary" type="submit">
-            <Plus size={14} /> Add category
+            <Plus size={14} strokeWidth={1.75} aria-hidden="true" /> Add category
           </button>
         </form>
 
         <div className="menu-list">
           {categories.length === 0 ? (
-            <div className="empty-inline">No categories yet.</div>
+            <div className="empty-inline">No categories yet</div>
           ) : (
-            categories.map((category) => (
-              <div key={category}>
-                <span className="mini-food">
-                  <Tag size={16} aria-hidden="true" />
-                </span>
-                <div>
-                  <b>{category}</b>
-                  <small>{menu.filter((item) => item.category === category).length} item(s)</small>
+            categories.map((category) => {
+              const count = menu.filter((item) => item.category === category).length;
+              return (
+                <div key={category}>
+                  <span className="mini-food">
+                    <Tag size={16} strokeWidth={1.75} aria-hidden="true" />
+                  </span>
+                  <div className="menu-row-info">
+                    <b>{category}</b>
+                    <small>
+                      {count} {count === 1 ? "item" : "items"}
+                    </small>
+                  </div>
+                  <div className="menu-row-actions">
+                    <button
+                      type="button"
+                      className="table-btn"
+                      onClick={() => renameCategory(category)}
+                      title="Rename category"
+                      aria-label={`Rename ${category}`}
+                    >
+                      <Pencil size={14} strokeWidth={1.75} aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      className="trash"
+                      onClick={() => removeCategory(category)}
+                      title="Delete category"
+                      aria-label={`Delete ${category}`}
+                    >
+                      <Trash2 size={15} strokeWidth={1.75} aria-hidden="true" />
+                    </button>
+                  </div>
                 </div>
-                <button
-                  className="table-btn"
-                  onClick={() => renameCategory(category)}
-                  title="Rename category"
-                  aria-label={`Rename ${category}`}
-                >
-                  <Pencil size={14} aria-hidden="true" />
-                </button>
-                <button
-                  className="trash"
-                  onClick={() => removeCategory(category)}
-                  title="Delete category"
-                  aria-label={`Delete ${category}`}
-                >
-                  <Trash2 size={15} aria-hidden="true" />
-                </button>
-              </div>
-            ))
+              );
+            })
           )}
         </div>
       </div>

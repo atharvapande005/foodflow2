@@ -117,18 +117,15 @@ export default function AdminBrandingPage() {
 
           <div className="branding-preview-column">
             <div className="branding-preview">
-              <span className="eyebrow dark">SIDEBAR PREVIEW</span>
+              <span className="eyebrow dark">Sidebar preview</span>
               <div className="brand-preview-tile">
                 <span className="brand-logo-preview">
-                  {logoUrl ? <img src={logoUrl} alt="" /> : <ChefHat size={20} />}
+                  {logoUrl ? <img src={logoUrl} alt="" /> : <ChefHat size={20} strokeWidth={1.75} aria-hidden="true" />}
                 </span>
-                <b>
-                  Food<span>-</span>Flow
-                </b>
+                <b>FoodFlow</b>
               </div>
               <p className="field-hint">
-                The logo keeps its proportions inside the existing 36px tile. Remove it to restore the default
-                FoodFlow mark.
+                The logo keeps its proportions inside the 36px tile. Remove it to restore the default mark.
               </p>
             </div>
           </div>

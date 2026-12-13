@@ -29,7 +29,7 @@ export function CanteenLogo({
       style={{
         width: dimension,
         height: dimension,
-        fontSize: dimension * 0.36,
+        fontSize: Math.max(12, Math.round(dimension * 0.36)),
         background: canteen?.branding.primaryColor || "#70452B",
       }}
     >
@@ -51,7 +51,7 @@ export function CanteenIdentity({
       <CanteenLogo canteen={canteen} size={compact ? 42 : 66} />
       <div>
         <span className="eyebrow dark">
-          {canteen.institution?.collegeName || canteen.category || "CAMPUS CANTEEN"}
+          {canteen.institution?.collegeName || canteen.category || "Campus canteen"}
         </span>
         <h1>{canteen.name}</h1>
         {(canteen.tagline || canteen.description) && (

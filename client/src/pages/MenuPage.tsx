@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { ArrowRight, CheckCircle2, CreditCard, Store, Wallet, X } from "lucide-react";
+import { ArrowRight, CheckCircle2, CreditCard, Search, Store, Wallet, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import FoodCard, { CartBar } from "@/components/FoodCard";
 import { CanteenIdentity } from "@/components/CanteenIdentity";
@@ -30,6 +30,10 @@ function tokenText(token?: number | null): string {
 
 function errorMessage(err: unknown, fallback: string): string {
   return (err as { response?: { data?: { error?: string } } })?.response?.data?.error || fallback;
+}
+
+function labelCase(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
 }
 
 export default function MenuPage() {
@@ -284,7 +288,7 @@ export default function MenuPage() {
       });
       setCart([]);
       setCartOpen(false);
-      toast(`Order ${res.data.order.orderNumber} placed! Token ${tokenText(res.data.order.token)}.`);
+      toast(`Order ${res.data.order.orderNumber} placed · Token ${tokenText(res.data.order.token)}`);
       refreshMenu();
       setPlacing(false);
     } catch (err: unknown) {
@@ -318,15 +322,16 @@ export default function MenuPage() {
           <div className="token-large">{tokenText(successOrder.token)}</div>
           <div className="token-meta">
             <strong>
-              <CheckCircle2 size={15} color="var(--success)" /> Order {successOrder.orderNumber} confirmed
+              <CheckCircle2 size={15} strokeWidth={1.75} color="var(--success)" aria-hidden="true" /> Order{" "}
+              {successOrder.orderNumber} confirmed
             </strong>
             <span>
-              {formatCurrency(successOrder.totalAmount)} · {successOrder.paymentMethod} ·{" "}
-              {successOrder.paymentStatus}
+              {formatCurrency(successOrder.totalAmount)} · {labelCase(successOrder.paymentMethod)} ·{" "}
+              {labelCase(successOrder.paymentStatus)}
             </span>
-            <span>Show this token at the counter to collect your order.</span>
+            <span>Show this token at the counter when your order is ready</span>
           </div>
-          <div style={{ marginLeft: "auto", display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <div className="token-actions">
             <button className="secondary" onClick={() => setSuccessOrder(null)}>
               Order more
             </button>
@@ -338,15 +343,16 @@ export default function MenuPage() {
       )}
 
       <div className="search-bar">
-        <label className="search-field">
-          <span className="search-label-text">Search menu</span>
+        <div className="canteen-search">
+          <Search size={16} strokeWidth={1.75} aria-hidden="true" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search menu items…"
+            placeholder="Search menu"
+            aria-label="Search menu"
             className="menu-search"
           />
-        </label>
+        </div>
       </div>
       <div className="chips menu-chips">
         {categories.map((cat) => (
@@ -362,81 +368,12 @@ export default function MenuPage() {
       {loading ? (
         <div className="loading">Loading menu…</div>
       ) : filtered.length === 0 ? (
-        <div className="empty-state">No items found</div>
+        <div className="empty-state">No matching items on the menu</div>
       ) : (
         <div className="foods">
           {filtered.map((item) => (
             <FoodCard key={item._id} item={item} onAdd={addToCart} disabled={isClosed} />
           ))}
-        </div>
-      )}
-
-      {cart.length > 0 && !placing && (
-        <div id="menu-cart-panel" className="panel menu-cart-panel">
-          <div className="panel-head">
-            <div>
-              <h2>Your cart</h2>
-              <p>Review your items and choose how to pay.</p>
-            </div>
-            <button type="button" className="secondary" onClick={clearCart}>
-              Clear
-            </button>
-          </div>
-          <div className="menu-cart-items">
-            {cart.map(({ item, quantity }) => (
-              <div key={item._id} className="menu-cart-line">
-                <span>
-                  {item.name} × {quantity}
-                </span>
-                <b>{formatCurrency(item.price * quantity)}</b>
-              </div>
-            ))}
-            <div className="menu-cart-total">
-              <span>Total</span>
-              <b>{formatCurrency(cartTotal)}</b>
-            </div>
-          </div>
-          <div className="roles" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <button
-              type="button"
-              className={paymentMethod === "WALLET" ? "on" : ""}
-              onClick={() => setPaymentMethod("WALLET")}
-            >
-              <Wallet size={14} /> Wallet · {formatCurrency(walletBalance)}
-            </button>
-            <button
-              type="button"
-              className={paymentMethod === "ONLINE" ? "on" : ""}
-              onClick={() => setPaymentMethod("ONLINE")}
-              disabled={onlineConfigured === false}
-              title={onlineConfigured === false ? "Razorpay keys are not configured on the server" : undefined}
-            >
-              <CreditCard size={14} /> Pay online
-              {onlineConfigured === false ? " (unavailable)" : ""}
-            </button>
-          </div>
-          {paymentMethod === "WALLET" && walletBalance < cartTotal && (
-            <p className="field-hint" style={{ marginTop: 8, color: "var(--error)" }}>
-              Wallet balance ({formatCurrency(walletBalance)}) is below the total ({formatCurrency(cartTotal)}). Add funds in Wallet or pay online.
-            </p>
-          )}
-          {paymentMethod === "ONLINE" && (
-            <p className="field-hint" style={{ marginTop: 8 }}>
-              You will be redirected to Razorpay to complete the payment. The order is only marked paid after the
-              server verifies the signature and amount.
-            </p>
-          )}
-          <div className="form-actions">
-            <button
-              type="button"
-              className="primary full"
-              onClick={placeOrder}
-              disabled={placing || isClosed}
-            >
-              {placing ? "Placing…" : `Place order · ${formatCurrency(cartTotal)}`}
-              <ArrowRight size={15} />
-            </button>
-          </div>
         </div>
       )}
 
@@ -446,18 +383,18 @@ export default function MenuPage() {
             <div className="modal-head">
               <div>
                 <h2>Your cart</h2>
-                <p className="muted" style={{ margin: "2px 0 0" }}>{currentCanteen.name}</p>
+                <p className="muted modal-subtitle">{currentCanteen.name}</p>
               </div>
               <button type="button" className="icon" aria-label="Close cart" onClick={() => setCartOpen(false)}>
-                <X size={16} />
+                <X size={16} strokeWidth={1.75} aria-hidden="true" />
               </button>
             </div>
 
             <div className="menu-cart-items">
               {cart.map(({ item, quantity }) => (
                 <div key={item._id} className="menu-cart-line">
-                  <div style={{ minWidth: 0, flex: 1 }}>
-                    <b style={{ display: "block" }}>{item.name}</b>
+                  <div className="menu-cart-item-info">
+                    <b>{item.name}</b>
                     <small className="muted">{formatCurrency(item.price)} each</small>
                   </div>
                   <div className="qty-controls">
@@ -469,7 +406,7 @@ export default function MenuPage() {
                       +
                     </button>
                   </div>
-                  <b style={{ minWidth: 56, textAlign: "right" }}>{formatCurrency(item.price * quantity)}</b>
+                  <b className="menu-cart-line-total">{formatCurrency(item.price * quantity)}</b>
                 </div>
               ))}
               <div className="menu-cart-total">
@@ -478,29 +415,34 @@ export default function MenuPage() {
               </div>
             </div>
 
-            <div className="roles" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <div className="roles menu-payment-roles">
               <button
                 type="button"
                 className={paymentMethod === "WALLET" ? "on" : ""}
                 onClick={() => setPaymentMethod("WALLET")}
               >
-                <Wallet size={14} /> Wallet · {formatCurrency(walletBalance)}
+                <Wallet size={15} strokeWidth={1.75} aria-hidden="true" /> Wallet · {formatCurrency(walletBalance)}
               </button>
               <button
                 type="button"
                 className={paymentMethod === "ONLINE" ? "on" : ""}
                 onClick={() => setPaymentMethod("ONLINE")}
                 disabled={onlineConfigured === false}
-                title={onlineConfigured === false ? "Razorpay keys are not configured on the server" : undefined}
+                title={onlineConfigured === false ? "Online payments are not enabled right now" : undefined}
               >
-                <CreditCard size={14} /> Pay online
+                <CreditCard size={15} strokeWidth={1.75} aria-hidden="true" /> Pay online
                 {onlineConfigured === false ? " (unavailable)" : ""}
               </button>
             </div>
 
             {paymentMethod === "WALLET" && walletBalance < cartTotal && (
-              <p className="field-hint" style={{ marginTop: 8, color: "var(--error)" }}>
+              <p className="field-hint menu-cart-hint menu-cart-hint-error">
                 Wallet balance ({formatCurrency(walletBalance)}) is below the total ({formatCurrency(cartTotal)}). Add funds in Wallet or pay online.
+              </p>
+            )}
+            {paymentMethod === "ONLINE" && (
+              <p className="field-hint menu-cart-hint">
+                You'll complete payment in Razorpay and get your pickup token right after.
               </p>
             )}
 
@@ -515,7 +457,7 @@ export default function MenuPage() {
                 disabled={placing || isClosed}
               >
                 {placing ? "Placing…" : `Place order · ${formatCurrency(cartTotal)}`}
-                <ArrowRight size={15} />
+                <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" />
               </button>
             </div>
           </div>

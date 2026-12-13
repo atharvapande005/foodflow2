@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
-import { Building2, Plus, Save, Search, Trash2, UserRound } from "lucide-react";
+import { Building2, Plus, Save, Search, Trash2 } from "lucide-react";
 import Heading from "@/components/Heading";
-import Metric from "@/components/Metric";
 import { CanteenLogo } from "@/components/CanteenIdentity";
 import { useToast } from "@/lib/toast";
 import { canteenAPI, userAPI, type Canteen, type User } from "@/lib/api";
@@ -175,42 +174,44 @@ export default function AdminCanteensPage() {
       <div className="page-title-row">
         <Heading
           title="Canteen management"
-          sub="Inspect, create, edit and activate any canteen on the platform."
+          sub="Create, edit, and activate canteens on the platform"
         />
         <button className="primary" onClick={startCreate}>
-          <Plus size={15} /> New canteen
+          <Plus size={15} strokeWidth={1.75} aria-hidden="true" /> New canteen
         </button>
       </div>
 
-      <div className="metrics four">
-        <Metric label="Total canteens" value={`${canteens.length}`} Icon={Building2} delta="Across the platform" />
-        <Metric
-          label="Active canteens"
-          value={`${canteens.filter((c) => c.isActive).length}`}
-          Icon={Building2}
-          delta="Visible to students"
-        />
-        <Metric label="Owners" value={`${owners.length}`} Icon={UserRound} delta="Registered canteen owners" />
-        <Metric
-          label="Accepting orders"
-          value={`${canteens.filter((c) => c.settings?.acceptingOrders && c.isActive).length}`}
-          Icon={Building2}
-          delta="Live right now"
-        />
+      <div className="cash-summary">
+        <div>
+          <span>Total canteens</span>
+          <b>{canteens.length}</b>
+        </div>
+        <div>
+          <span>Active canteens</span>
+          <b>{canteens.filter((c) => c.isActive).length}</b>
+        </div>
+        <div>
+          <span>Owners</span>
+          <b>{owners.length}</b>
+        </div>
+        <div>
+          <span>Accepting orders</span>
+          <b>{canteens.filter((c) => c.settings?.acceptingOrders && c.isActive).length}</b>
+        </div>
       </div>
 
-      <label className="search-field">
-        <span className="search-label-text">Search canteens</span>
-        <div className="search-bar canteen-search">
-          <Search size={17} aria-hidden="true" />
+      <div className="search-bar">
+        <div className="canteen-search">
+          <Search size={16} strokeWidth={1.75} aria-hidden="true" />
           <input
             className="menu-search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search canteens by name, code or college…"
+            placeholder="Search canteens by name, code, or college"
+            aria-label="Search canteens"
           />
         </div>
-      </label>
+      </div>
 
       <div className="two admin-canteen-grid">
         <div className="panel table-wrap">
@@ -300,12 +301,11 @@ export default function AdminCanteensPage() {
           {selected && (
             <div
               className="admin-brand-strip"
-              style={{
-                background:
-                  selected.branding?.backgroundUrl
-                    ? `url(${selected.branding.backgroundUrl}) center/cover`
-                    : `linear-gradient(135deg, ${selected.branding?.secondaryColor}, ${selected.branding?.primaryColor})`,
-              }}
+              style={
+                selected.branding?.backgroundUrl
+                  ? { background: `url(${selected.branding.backgroundUrl}) center/cover` }
+                  : { backgroundColor: selected.branding?.primaryColor || "var(--brand)" }
+              }
             >
               <div
                 className="admin-brand-overlay"

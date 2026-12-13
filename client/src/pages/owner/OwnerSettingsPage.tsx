@@ -168,8 +168,8 @@ export default function OwnerSettingsPage() {
             </label>
           </div>
 
-          <label>
-            Operating days
+          <div className="field-group">
+            <span className="field-label">Operating days</span>
             <div className="day-row">
               {DAYS.map((day) => (
                 <button
@@ -182,7 +182,7 @@ export default function OwnerSettingsPage() {
                 </button>
               ))}
             </div>
-          </label>
+          </div>
 
           <label className="checkbox-label">
             <input

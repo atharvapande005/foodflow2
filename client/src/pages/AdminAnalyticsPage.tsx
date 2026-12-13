@@ -2,13 +2,18 @@ import { useState, useEffect } from "react";
 import Heading from "@/components/Heading";
 import Metric from "@/components/Metric";
 import { analyticsAPI } from "@/lib/api";
-import { Banknote, IndianRupee, PackageCheck, Users, Wallet } from "lucide-react";
+import { Banknote, IndianRupee, PackageCheck, Wallet } from "lucide-react";
+import { formatCurrency } from "@/lib/utils";
 
 interface SalesData {
   dailySales: { _id: string; revenue: number; orders: number }[];
   topItems: { _id: string; totalQuantity: number; totalRevenue: number }[];
   paymentMethodStats: { _id: string; count: number; total: number }[];
   period: number;
+}
+
+function labelCase(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
 }
 
 export default function AdminAnalyticsPage() {
@@ -29,7 +34,7 @@ export default function AdminAnalyticsPage() {
 
   return (
     <section className="page">
-      <Heading title="Canteen analytics" sub="Sales, top items and payment methods." />
+      <Heading title="Canteen analytics" sub="Sales, top items, and payment methods" />
       <div className="chips">
         {[7, 14, 30].map((d) => (
           <button key={d} className={days === d ? "chip on" : "chip"} onClick={() => setDays(d)}>
@@ -39,11 +44,10 @@ export default function AdminAnalyticsPage() {
       </div>
       {data ? (
         <>
-          <div className="metrics four">
-            <Metric label="Period revenue" value={`₹${data.dailySales.reduce((s, d) => s + d.revenue, 0).toLocaleString()}`} Icon={IndianRupee} delta={`Last ${days} days`} />
+          <div className="metrics">
+            <Metric label="Period revenue" value={formatCurrency(data.dailySales.reduce((s, d) => s + d.revenue, 0))} Icon={IndianRupee} delta={`Last ${days} days`} />
             <Metric label="Total orders" value={`${data.dailySales.reduce((s, d) => s + d.orders, 0)}`} Icon={PackageCheck} delta={`Across ${days} days`} />
-            <Metric label="Top item" value={data.topItems[0]?._id || "N/A"} Icon={PackageCheck} delta={data.topItems[0] ? `${data.topItems[0].totalQuantity} sold` : "No data"} />
-            <Metric label="Payment methods" value={`${data.paymentMethodStats.length}`} Icon={Users} delta="Active methods" />
+            <Metric label="Top item" value={data.topItems[0]?._id || "—"} Icon={PackageCheck} delta={data.topItems[0] ? `${data.topItems[0].totalQuantity} sold` : "No data"} />
           </div>
           <div className="two">
             <div className="panel">
@@ -71,10 +75,10 @@ export default function AdminAnalyticsPage() {
                 <div className="menu-list">
                   {data.topItems.map((item, i) => (
                     <div key={item._id}>
-                      <b>#{i + 1}</b>
-                      <div>
+                      <span className="token-badge">#{i + 1}</span>
+                      <div className="menu-row-info">
                         <b>{item._id}</b>
-                        <small>{item.totalQuantity} sold · ₹{item.totalRevenue.toLocaleString()}</small>
+                        <small>{item.totalQuantity} sold · {formatCurrency(item.totalRevenue)}</small>
                       </div>
                     </div>
                   ))}
@@ -84,18 +88,18 @@ export default function AdminAnalyticsPage() {
               )}
             </div>
           </div>
-          <div className="panel">
+          <div className="panel cash-panel-gap">
             <h2>Payment method breakdown</h2>
             {data.paymentMethodStats.length > 0 ? (
               <div className="menu-list">
                 {data.paymentMethodStats.map((pm) => (
                   <div key={pm._id}>
                     <span className="mini-food">
-                      {pm._id === "WALLET" ? <Wallet size={18} aria-hidden="true" /> : <Banknote size={18} aria-hidden="true" />}
+                      {pm._id === "WALLET" ? <Wallet size={16} strokeWidth={1.75} aria-hidden="true" /> : <Banknote size={16} strokeWidth={1.75} aria-hidden="true" />}
                     </span>
-                    <div>
-                      <b>{pm._id}</b>
-                      <small>{pm.count} orders · ₹{pm.total.toLocaleString()}</small>
+                    <div className="menu-row-info">
+                      <b>{labelCase(pm._id)}</b>
+                      <small>{pm.count} orders · {formatCurrency(pm.total)}</small>
                     </div>
                   </div>
                 ))}
@@ -106,7 +110,7 @@ export default function AdminAnalyticsPage() {
           </div>
         </>
       ) : (
-        <div className="empty-state">Connect the backend to see analytics data.</div>
+        <div className="empty-state">Connect the backend to see analytics data</div>
       )}
     </section>
   );

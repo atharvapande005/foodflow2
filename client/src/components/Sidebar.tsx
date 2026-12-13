@@ -63,7 +63,7 @@ export default function Sidebar() {
   const isOwner = user.role === "CANTEEN_OPERATOR";
   const isStudent = !isAdmin && !isOwner;
   const links = isAdmin ? adminLinks : isOwner ? ownerLinks : userLinks;
-  const label = isAdmin ? "PLATFORM CONTROL" : isOwner ? "CANTEEN STUDIO" : "CAMPUS FOOD";
+  const label = isAdmin ? "Admin" : isOwner ? "Canteen desk" : "Campus";
   const roleLabel = isAdmin ? "Administrator" : isOwner ? "Canteen owner" : user.role.replace("_", " ").toLowerCase();
 
   const handleLogout = () => {
@@ -82,11 +82,9 @@ export default function Sidebar() {
             key={link.to}
             to={link.to}
             end={link.to === "/"}
-            className={({ isActive }) =>
-              `${isActive ? "nav active" : "nav"}${link.to === "/wallet" ? " nav-desktop-only" : ""}`
-            }
+            className={({ isActive }) => (isActive ? "nav active" : "nav")}
           >
-            <link.icon size={19} aria-hidden="true" />
+            <link.icon size={18} strokeWidth={1.75} aria-hidden="true" />
             {link.label}
           </NavLink>
         ))}
@@ -100,7 +98,7 @@ export default function Sidebar() {
           </div>
         </div>
         <button className="nav" onClick={handleLogout}>
-          <LogOut size={18} />
+          <LogOut size={18} strokeWidth={1.75} aria-hidden="true" />
           Sign out
         </button>
       </div>

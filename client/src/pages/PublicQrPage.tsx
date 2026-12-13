@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowRight, Check, CheckCircle2, Minus, Plus, QrCode, RefreshCw, Store } from "lucide-react";
+import { ArrowRight, Check, CheckCircle2, Minus, Plus, QrCode, RefreshCw, UtensilsCrossed } from "lucide-react";
+import Brand from "@/components/Brand";
 import { publicAPI, type MenuItem, type PublicCanteen, type PublicOrder } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { formatCurrency, getStatusColor } from "@/lib/utils";
@@ -16,6 +17,10 @@ interface PublicData {
 function tokenText(token?: number | null): string {
   if (!token) return "—";
   return `#${String(token).padStart(3, "0")}`;
+}
+
+function labelCase(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
 }
 
 function errorMessage(err: unknown, fallback: string): string {
@@ -195,14 +200,9 @@ export default function PublicQrPage() {
 
       <div className="public-content">
         <div className="public-top">
-          <span className="brand">
-            <span>
-              <Store size={18} />
-            </span>
-            <span className="brand-text">FoodFlow</span>
-          </span>
+          <Brand />
           <Link className="public-link" to={user ? "/" : "/auth"}>
-            {user ? "Open app" : "Sign in"} <ArrowRight size={14} />
+            {user ? "Open app" : "Sign in"} <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
           </Link>
         </div>
 
@@ -212,10 +212,10 @@ export default function PublicQrPage() {
               <img
                 src={branding.logoUrl}
                 alt=""
-                style={{ width: 52, height: 52, borderRadius: 12, objectFit: "contain", background: "#fff" }}
+                className="public-canteen-logo"
               />
             ) : (
-              <span className="avatar" style={{ width: 52, height: 52, borderRadius: 14, fontSize: 20 }}>
+              <span className="avatar public-canteen-fallback">
                 {canteen.name.charAt(0)}
               </span>
             )}
@@ -228,16 +228,15 @@ export default function PublicQrPage() {
               </span>
             </div>
             <button
-              className="btn-small"
+              className="btn-small public-refresh-btn"
               onClick={load}
-              style={{ marginLeft: "auto" }}
               title="Refresh menu"
               aria-label="Refresh menu"
             >
-              <RefreshCw size={13} aria-hidden="true" />
+              <RefreshCw size={14} strokeWidth={1.75} aria-hidden="true" />
             </button>
           </div>
-          {canteen.announcement && <p style={{ margin: "12px 0 0", fontSize: 14 }}>{canteen.announcement}</p>}
+          {canteen.announcement && <p className="public-announcement">{canteen.announcement}</p>}
         </div>
 
         {activeOrder ? (
@@ -245,45 +244,41 @@ export default function PublicQrPage() {
             <div className="token-large">{tokenText(activeOrder.token)}</div>
             <div className="token-meta">
               <strong>
-                <CheckCircle2 size={15} color="var(--success)" /> {activeOrder.orderNumber}
+                <CheckCircle2 size={15} strokeWidth={1.75} color="var(--success)" aria-hidden="true" /> {activeOrder.orderNumber}
               </strong>
               <span>
                 {formatCurrency(activeOrder.totalAmount)} · Pay {formatCurrency(activeOrder.totalAmount)} at the
                 counter
               </span>
-              <span className={`status ${getStatusColor(activeOrder.status)}`}>{activeOrder.status}</span>
+              <span className={`status ${getStatusColor(activeOrder.status)}`}>{labelCase(activeOrder.status)}</span>
             </div>
-            <div style={{ flexBasis: "100%", marginTop: 6 }}>
-              <div className="status-list" style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
-                {STATUS_STEPS.map((step, index) => (
-                  <span
-                    key={step.key}
-                    style={{
-                      fontSize: 12,
-                      fontWeight: 700,
-                      color:
-                        activeOrder.status === "CANCELLED"
-                          ? "var(--error)"
-                          : index <= currentStep
-                            ? "var(--success)"
-                            : "var(--muted)",
-                    }}
-                  >
-                    {index < currentStep || activeOrder.status === "COMPLETED" ? (
-                      <Check size={13} aria-hidden="true" style={{ display: "inline", verticalAlign: "-2px", marginRight: 2 }} />
-                    ) : (
-                      `${index + 1}. `
-                    )}
-                    {step.label}
-                  </span>
-                ))}
+            <div className="public-stepper-wrap">
+              <div className="public-status-steps">
+                {STATUS_STEPS.map((step, index) => {
+                  const stateClass =
+                    activeOrder.status === "CANCELLED"
+                      ? "is-cancelled"
+                      : index <= currentStep
+                        ? "is-done"
+                        : "is-pending";
+                  return (
+                    <span key={step.key} className={`public-step ${stateClass}`}>
+                      {index < currentStep || activeOrder.status === "COMPLETED" ? (
+                        <Check size={13} strokeWidth={2} aria-hidden="true" />
+                      ) : (
+                        `${index + 1}. `
+                      )}
+                      {step.label}
+                    </span>
+                  );
+                })}
               </div>
               {activeOrder.status === "CANCELLED" && (
-                <p className="error" style={{ marginTop: 8 }}>
+                <p className="error public-error-box">
                   This order was cancelled{activeOrder.rejectionReason ? `: ${activeOrder.rejectionReason}` : "."}
                 </p>
               )}
-              <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
+              <div className="public-step-actions">
                 <button
                   className="secondary"
                   onClick={() => {
@@ -307,15 +302,21 @@ export default function PublicQrPage() {
 
             <div className="public-menu">
               {items.length === 0 ? (
-                <div className="empty-inline">No items are available right now.</div>
+                <div className="empty-inline">No items are available right now</div>
               ) : (
                 items.map((item) => {
                   const quantity = quantities[item._id] || 0;
                   const soldOut = typeof item.stock === "number" && item.stock <= 0;
                   return (
                     <div className="public-item" key={item._id}>
-                      <span className="emoji">{item.image ? <img src={item.image} alt="" style={{ width: 32, height: 32, borderRadius: 8, objectFit: "cover" }} /> : item.emoji || "🍽️"}</span>
-                      <div style={{ minWidth: 0 }}>
+                      <span className="mini-food">
+                        {item.image ? (
+                          <img src={item.image} alt="" />
+                        ) : (
+                          <UtensilsCrossed size={16} strokeWidth={1.75} aria-hidden="true" />
+                        )}
+                      </span>
+                      <div className="public-item-info">
                         <b>{item.name}</b>
                         <small>
                           {item.category}
@@ -323,10 +324,10 @@ export default function PublicQrPage() {
                           {soldOut ? " · sold out" : ""}
                         </small>
                       </div>
-                      <div style={{ marginLeft: "auto", textAlign: "right" }}>
+                      <div className="public-item-price-col">
                         <div className="price">{formatCurrency(item.price)}</div>
                         {quantity > 0 ? (
-                          <span className="qty-controls" style={{ marginTop: 4 }}>
+                          <span className="qty-controls public-qty-controls">
                             <button
                               type="button"
                               aria-label={`Decrease ${item.name}`}
@@ -347,12 +348,11 @@ export default function PublicQrPage() {
                         ) : (
                           <button
                             type="button"
-                            className="btn-small"
+                            className="btn-small public-add-btn"
                             onClick={() => changeQuantity(item, 1)}
                             disabled={!canOrder || soldOut}
-                            style={{ marginTop: 4 }}
                           >
-                            <Plus size={12} /> Add
+                            <Plus size={12} strokeWidth={1.75} aria-hidden="true" /> Add
                           </button>
                         )}
                       </div>
@@ -363,7 +363,7 @@ export default function PublicQrPage() {
             </div>
 
             {cart.length > 0 && (
-              <form className="public-canteen" onSubmit={placeOrder} style={{ marginTop: 16 }}>
+              <form className="public-canteen public-details-form" onSubmit={placeOrder}>
                 <h2>Your details</h2>
                 <div className="form-grid">
                   <label>
@@ -395,13 +395,12 @@ export default function PublicQrPage() {
                   />
                 </label>
                 <p className="field-hint">
-                  Pay {formatCurrency(total)} in cash at the counter. A token is issued immediately.
+                  Pay {formatCurrency(total)} in cash at the counter. Your token is issued immediately
                 </p>
                 <button
-                  className="primary"
+                  className="primary full"
                   type="submit"
                   disabled={placing || !canOrder || !guestName.trim() || total < canteen.settings.minOrderAmount}
-                  style={{ width: "100%", justifyContent: "center" }}
                 >
                   {placing ? "Placing order…" : `Place order · ${formatCurrency(total)}`}
                 </button>
