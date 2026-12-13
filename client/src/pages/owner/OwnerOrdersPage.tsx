@@ -230,7 +230,7 @@ export default function OwnerOrdersPage() {
                       <span className="token-badge">{tokenText(order.token)}</span>
                     </td>
                     <td>
-                      <b>{order.orderNumber}</b>
+                      <b className="order-no">{order.orderNumber}</b>
                       <small>{timeAgo(order.createdAt)}</small>
                     </td>
                     <td>

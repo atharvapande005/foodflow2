@@ -4298,3 +4298,17 @@ td small {
   color: #2B2018;
   font-weight: 600;
 }
+
+/* Table fixes: name/tag spacing, order numbers, payment pills */
+td small {
+  display: block;
+  margin-top: 2px;
+}
+
+.order-no {
+  white-space: nowrap;
+}
+
+.status {
+  white-space: nowrap;
+}

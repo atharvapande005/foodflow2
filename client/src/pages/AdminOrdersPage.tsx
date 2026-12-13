@@ -68,7 +68,7 @@ export default function AdminOrdersPage() {
       : null;
   const receiptCanteen = receiptTarget
     ? canteens.find((canteen) => canteen._id === receiptTarget._id) ??
-      (receiptTarget as unknown as Canteen)
+    (receiptTarget as unknown as Canteen)
     : null;
 
   return (
@@ -126,7 +126,7 @@ export default function AdminOrdersPage() {
                 return (
                   <tr key={o._id}>
                     <td>
-                      <b>{o.orderNumber}</b>
+                      <b className="order-no">{order.orderNumber}</b>
                       <small>{timeAgo(o.createdAt)}</small>
                     </td>
                     <td>{canteenName(o)}</td>
