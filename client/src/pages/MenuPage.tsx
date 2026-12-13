@@ -299,9 +299,7 @@ export default function MenuPage() {
       <div className="canteen-menu-header">
         <CanteenIdentity canteen={currentCanteen} compact />
         <div className="canteen-menu-status">
-          <span className={`status ${isClosed ? "status-cancelled" : "status-ready"}`}>
-            {isClosed ? "Closed" : "Open for orders"}
-          </span>
+          {isClosed && <span className="status status-cancelled">Closed</span>}
           <small>
             {currentCanteen.settings.openingTime} – {currentCanteen.settings.closingTime} ·{" "}
             {currentCanteen.settings.preparationTime} min prep

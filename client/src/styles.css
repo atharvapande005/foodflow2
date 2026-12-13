@@ -4313,3 +4313,21 @@ td small {
 .status {
   white-space: nowrap;
 }
+
+.canteen-themed .search-label-text {
+  color: #2B2018;
+  font-weight: 700;
+}
+
+.transaction .tx-type {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+@media (max-width: 800px) {
+  .canteen-themed .menu-chips {
+    position: static;
+    background: transparent;
+    border-bottom: none;
+  }
+}
