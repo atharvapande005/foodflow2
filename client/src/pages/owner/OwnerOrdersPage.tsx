@@ -222,7 +222,7 @@ export default function OwnerOrdersPage() {
             </thead>
             <tbody>
               {orders.map((order) => {
-                const action = nextAction(order.status);
+
                 const canReject = order.status === "PLACED" || order.status === "PREPARING";
                 return (
                   <tr key={order._id}>
@@ -262,15 +262,7 @@ export default function OwnerOrdersPage() {
                             <Banknote size={13} /> Mark cash paid
                           </button>
                         )}
-                        {action && (
-                          <button
-                            className="table-btn"
-                            disabled={updating === order._id}
-                            onClick={() => advance(order)}
-                          >
-                            <action.icon size={13} /> {action.label}
-                          </button>
-                        )}
+
                         {canReject && (
                           <button
                             className="table-btn danger"

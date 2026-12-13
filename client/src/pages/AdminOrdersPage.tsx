@@ -126,7 +126,7 @@ export default function AdminOrdersPage() {
                 return (
                   <tr key={o._id}>
                     <td>
-                      <b className="order-no">{order.orderNumber}</b>
+                      <b className="order-no">{o.orderNumber}</b>
                       <small>{timeAgo(o.createdAt)}</small>
                     </td>
                     <td>{canteenName(o)}</td>
