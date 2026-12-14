@@ -16,7 +16,6 @@ export default function FoodCard({
   const lowStock = typeof item.stock === "number" && item.stock > 0 && item.stock <= (item.lowStockThreshold || 5);
   const unavailable = disabled || outOfStock;
   const [imageFailed, setImageFailed] = useState(false);
-  const initial = item.name.trim().charAt(0).toUpperCase() || "F";
   const subtitle = item.description?.trim() || item.category;
 
   return (
@@ -26,17 +25,18 @@ export default function FoodCard({
           <img src={item.image} alt={item.name} className="food-photo" onError={() => setImageFailed(true)} />
         ) : (
           <div className="food-placeholder" aria-hidden="true">
-            <UtensilsCrossed size={26} />
-            <span>{initial}</span>
+            <UtensilsCrossed size={24} strokeWidth={1.5} />
           </div>
         )}
-        {item.popular && <b>Popular</b>}
         {outOfStock && <em className="sold-out">Sold out</em>}
         {!outOfStock && lowStock && <em className="low-stock">Only {item.stock} left</em>}
       </div>
       <div className="food-body">
         <div>
-          <h3>{item.name}</h3>
+          <div className="food-title-row">
+            <h3>{item.name}</h3>
+            {item.popular && <span className="food-popular">Popular</span>}
+          </div>
           <p className="food-desc">{subtitle}</p>
         </div>
         <div className="food-bottom">
@@ -51,7 +51,7 @@ export default function FoodCard({
               "Sold out"
             ) : (
               <>
-                <Plus size={16} aria-hidden="true" /> Add
+                <Plus size={15} strokeWidth={1.75} aria-hidden="true" /> Add
               </>
             )}
           </button>
@@ -82,7 +82,7 @@ export function CartBar({
   return (
     <div className="cart">
       <b>
-        {count} {count === 1 ? "item" : "items"} - {formatCurrency(total)}
+        {count} {count === 1 ? "item" : "items"} · {formatCurrency(total)}
       </b>
       <button
         type="button"
@@ -90,7 +90,7 @@ export function CartBar({
         onClick={onViewCart ?? onPlaceOrder}
         disabled={onViewCart ? placing : disabled}
       >
-        {placing ? "Placing…" : "View cart"} <ArrowRight size={15} aria-hidden="true" />
+        {placing ? "Placing…" : "View cart"} <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" />
       </button>
     </div>
   );

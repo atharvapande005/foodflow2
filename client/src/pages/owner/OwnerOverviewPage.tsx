@@ -9,7 +9,6 @@ import {
   Palette,
   Settings,
   Store,
-  Users,
 } from "lucide-react";
 import Metric from "@/components/Metric";
 import SessionBar from "@/components/SessionBar";
@@ -17,6 +16,10 @@ import { CanteenIdentity } from "@/components/CanteenIdentity";
 import { useCanteen } from "@/lib/canteen";
 import { analyticsAPI, orderAPI, type DashboardStats, type OrderSummary } from "@/lib/api";
 import { formatCurrency, getStatusColor, timeAgo } from "@/lib/utils";
+
+function labelCase(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
+}
 
 export default function OwnerOverviewPage() {
   const { currentCanteen, canteens, loading: canteenLoading } = useCanteen();
@@ -124,36 +127,24 @@ export default function OwnerOverviewPage() {
 
       <div className="quick-actions">
         <Link to="/owner/menu" className="quick-action">
-          <MenuIcon size={18} />
-          <div>
-            <b>Manage menu</b>
-            <span>Items, prices and availability</span>
-          </div>
-          <ArrowRight size={15} />
+          <MenuIcon size={16} strokeWidth={1.75} aria-hidden="true" />
+          <span>Manage menu</span>
+          <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
         </Link>
         <Link to="/owner/orders" className="quick-action">
-          <PackageCheck size={18} />
-          <div>
-            <b>Order queue</b>
-            <span>Accept, prepare and complete</span>
-          </div>
-          <ArrowRight size={15} />
+          <PackageCheck size={16} strokeWidth={1.75} aria-hidden="true" />
+          <span>Order queue</span>
+          <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
         </Link>
         <Link to="/owner/inventory" className="quick-action">
-          <Boxes size={18} />
-          <div>
-            <b>Inventory</b>
-            <span>Stock levels and alerts</span>
-          </div>
-          <ArrowRight size={15} />
+          <Boxes size={16} strokeWidth={1.75} aria-hidden="true" />
+          <span>Inventory</span>
+          <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
         </Link>
         <Link to="/owner/settings" className="quick-action">
-          <Settings size={18} />
-          <div>
-            <b>Settings</b>
-            <span>Hours and order acceptance</span>
-          </div>
-          <ArrowRight size={15} />
+          <Settings size={16} strokeWidth={1.75} aria-hidden="true" />
+          <span>Settings</span>
+          <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
         </Link>
       </div>
 
@@ -162,9 +153,11 @@ export default function OwnerOverviewPage() {
           <div className="panel-head">
             <div>
               <h2>Recent orders</h2>
-              <p>Latest orders for {currentCanteen.name}.</p>
+              <p>Latest orders for {currentCanteen.name}</p>
             </div>
-            {(summary?.pending ?? 0) > 0 && <span className="live">LIVE</span>}
+            {(summary?.pending ?? 0) > 0 && (
+              <span className="status status-placed">{summary?.pending} waiting</span>
+            )}
           </div>
           {!summary?.recentOrders?.length ? (
             <div className="empty-state">No orders yet</div>
@@ -183,7 +176,7 @@ export default function OwnerOverviewPage() {
                       {order.items.map((i) => `${i.name} × ${i.quantity}`).join(", ")}
                     </small>
                   </div>
-                  <span className={`status ${getStatusColor(order.status)}`}>{order.status}</span>
+                  <span className={`status ${getStatusColor(order.status)}`}>{labelCase(order.status)}</span>
                 </div>
               );
             })
@@ -191,7 +184,7 @@ export default function OwnerOverviewPage() {
         </div>
 
         <div className="signal">
-          <span className="eyebrow">CANTEEN AT A GLANCE</span>
+          <span className="eyebrow">Canteen at a glance</span>
           <h2>{currentCanteen.name}</h2>
           <p>{currentCanteen.institution?.collegeName || "Campus canteen"}</p>
           <div className="status-list">
@@ -223,7 +216,7 @@ export default function OwnerOverviewPage() {
             </div>
           </div>
           <Link to="/owner/canteen" className="ghost light full-width">
-            <Store size={15} /> Edit canteen profile
+            <Store size={15} strokeWidth={1.75} aria-hidden="true" /> Edit canteen profile
           </Link>
         </div>
       </div>
@@ -231,7 +224,7 @@ export default function OwnerOverviewPage() {
       {stats?.recentOrders?.length ? (
         <div className="section-title second">
           <h2>Platform activity</h2>
-          <p>All canteens you manage.</p>
+          <p>All canteens you manage</p>
         </div>
       ) : null}
       {stats?.recentOrders?.length ? (
@@ -239,8 +232,8 @@ export default function OwnerOverviewPage() {
           {stats.recentOrders.slice(0, 4).map((order) => (
             <div className="order" key={order._id}>
               <div className="order-main">
-                <b className="order-id">{order.orderNumber}</b>
-                <div>
+                <span className="token-badge">{order.orderNumber}</span>
+                <div className="order-info">
                   <strong>{order.items.map((i) => `${i.name} × ${i.quantity}`).join(", ")}</strong>
                   <span>
                     {order.user && typeof order.user === "object"
@@ -252,17 +245,12 @@ export default function OwnerOverviewPage() {
               </div>
               <div className="order-side">
                 <strong>{formatCurrency(order.totalAmount)}</strong>
-                <span className={`status ${getStatusColor(order.status)}`}>{order.status}</span>
+                <span className={`status ${getStatusColor(order.status)}`}>{labelCase(order.status)}</span>
               </div>
             </div>
           ))}
         </div>
       ) : null}
-
-      <div className="owner-footer-note">
-        <Users size={15} /> Owner data is isolated: this dashboard only includes orders and menu items belonging to your
-        canteen.
-      </div>
     </section>
   );
 }

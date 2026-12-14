@@ -6,6 +6,10 @@ import { useCanteen } from "@/lib/canteen";
 import { orderAPI, type Canteen, type Order } from "@/lib/api";
 import { formatCurrency, timeAgo, getStatusColor } from "@/lib/utils";
 
+function labelCase(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
+}
+
 export default function AdminOrdersPage() {
   const { toast } = useToast();
   const { canteens } = useCanteen();
@@ -68,18 +72,18 @@ export default function AdminOrdersPage() {
       : null;
   const receiptCanteen = receiptTarget
     ? canteens.find((canteen) => canteen._id === receiptTarget._id) ??
-      (receiptTarget as unknown as Canteen)
+    (receiptTarget as unknown as Canteen)
     : null;
 
   return (
     <section className="page">
-      <Heading title="Platform order control" sub="View and update orders across all canteens." />
+      <Heading title="All orders" sub="View and update orders across all canteens" />
 
       <div className="filter-row">
         <div className="chips">
           {["ALL", "PLACED", "PREPARING", "READY", "COMPLETED", "CANCELLED"].map((s) => (
             <button key={s} className={filter === s ? "chip on" : "chip"} onClick={() => setFilter(s)}>
-              {s === "ALL" ? "All statuses" : s}
+              {s === "ALL" ? "All statuses" : labelCase(s)}
             </button>
           ))}
         </div>
@@ -110,7 +114,7 @@ export default function AdminOrdersPage() {
                 <th>Customer</th>
                 <th>Student ID</th>
                 <th>Items</th>
-                <th>Amount</th>
+                <th className="num-col">Amount</th>
                 <th>Payment</th>
                 <th>Status</th>
                 <th>Action</th>
@@ -126,21 +130,24 @@ export default function AdminOrdersPage() {
                 return (
                   <tr key={o._id}>
                     <td>
-                      <b>{o.orderNumber}</b>
+                      <b className="order-no">{o.orderNumber}</b>
                       <small>{timeAgo(o.createdAt)}</small>
                     </td>
                     <td>{canteenName(o)}</td>
                     <td>{userName}</td>
                     <td>{studentId || <span className="muted">Not provided</span>}</td>
                     <td>{o.items.map((i) => `${i.name} × ${i.quantity}`).join(", ")}</td>
-                    <td>{formatCurrency(o.totalAmount)}</td>
+                    <td className="num-col">{formatCurrency(o.totalAmount)}</td>
                     <td>
-                      <span className={`status ${getStatusColor(o.paymentStatus)}`}>
-                        {o.paymentMethod} · {o.paymentStatus}
-                      </span>
+                      <div className="payment-cell">
+                        <span className="payment-method-text">{labelCase(o.paymentMethod)}</span>
+                        <span className={`status ${getStatusColor(o.paymentStatus)}`}>
+                          {labelCase(o.paymentStatus)}
+                        </span>
+                      </div>
                     </td>
                     <td>
-                      <span className={`status ${getStatusColor(o.status)}`}>{o.status}</span>
+                      <span className={`status ${getStatusColor(o.status)}`}>{labelCase(o.status)}</span>
                     </td>
                     <td>
                       <div className="row-actions">

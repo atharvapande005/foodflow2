@@ -97,7 +97,7 @@ export default function ProfilePage() {
     <section className="page">
       <Heading
         title="My profile"
-        sub="Manage your personal account details. Canteen branding is managed separately by canteen owners."
+        sub="Manage your personal account details"
       />
 
       <div className="profile-layout">

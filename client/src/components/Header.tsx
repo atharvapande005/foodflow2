@@ -19,7 +19,7 @@ export default function Header() {
   };
 
   return (
-    <header className="top" style={{ justifyContent: "flex-end" }}>
+    <header className="top top-end">
       <div className="top-actions">
         {isStudent && <CanteenSwitcher variant="header" />}
         <button

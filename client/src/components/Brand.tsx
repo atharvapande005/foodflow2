@@ -40,14 +40,14 @@ export default function Brand({ usePlatformLogo = false }: { usePlatformLogo?: b
 
   return (
     <div className="brand">
-      <span>
+      <span className="brand-mark">
         {usePlatformLogo && logoUrl && !logoFailed ? (
           <img className="brand-logo" src={logoUrl} alt="" onError={() => setLogoFailed(true)} />
         ) : (
-          <ChefHat size={20} />
+          <ChefHat size={20} strokeWidth={1.75} aria-hidden="true" />
         )}
       </span>
-      Food<span>-</span>Flow
+      <span className="brand-text">FoodFlow</span>
     </div>
   );
 }

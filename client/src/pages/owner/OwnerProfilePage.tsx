@@ -78,7 +78,7 @@ export default function OwnerProfilePage() {
     <section className="page">
       <Heading
         title="Owner profile"
-        sub="This is your personal account. It is separate from your canteen's public identity."
+        sub="Your personal account details, separate from your canteen identity"
       />
 
       <div className="profile-layout">

@@ -3,9 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { usePolling } from "@/lib/usePolling";
 import {
   Banknote,
-  CheckCheck,
-  ChefHat,
-  PackageCheck,
   Printer,
   Store,
   XCircle,
@@ -21,17 +18,8 @@ import { formatCurrency, getStatusColor, timeAgo } from "@/lib/utils";
 
 const filters = ["ALL", "PLACED", "PREPARING", "READY", "COMPLETED", "CANCELLED"];
 
-function nextAction(status: Order["status"]): { label: string; next: string; icon: typeof ChefHat } | null {
-  switch (status) {
-    case "PLACED":
-      return { label: "Accept order", next: "PREPARING", icon: ChefHat };
-    case "PREPARING":
-      return { label: "Mark ready", next: "READY", icon: PackageCheck };
-    case "READY":
-      return { label: "Complete", next: "COMPLETED", icon: CheckCheck };
-    default:
-      return null;
-  }
+function labelCase(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
 }
 
 function tokenText(token?: number | null): string {
@@ -118,16 +106,6 @@ export default function OwnerOrdersPage() {
     }
   };
 
-  const advance = async (order: Order) => {
-    const action = nextAction(order.status);
-    if (!action) return;
-    if (action.next === "PREPARING" && order.paymentMethod === "ONLINE" && order.paymentStatus !== "PAID") {
-      toast("Online payment has not been verified for this order yet.");
-      return;
-    }
-    await updateStatus(order, action.next);
-  };
-
   const reject = async (order: Order) => {
     const reason = window.prompt(
       `Reject order ${order.orderNumber}? Wallet/online payments are refunded automatically. Enter a reason (optional):`,
@@ -167,7 +145,7 @@ export default function OwnerOrdersPage() {
 
       <Heading
         title="Order queue"
-        sub={`Accept, prepare and complete orders for ${currentCanteen.name}. Tokens restart every operating session.`}
+        sub={`Manage live orders for ${currentCanteen.name}. Tokens reset each session`}
       />
 
       <div className="cash-summary">
@@ -196,7 +174,7 @@ export default function OwnerOrdersPage() {
             className={filter === status ? "chip on" : "chip"}
             onClick={() => setFilter(status)}
           >
-            {status === "ALL" ? "All orders" : status}
+            {status === "ALL" ? "All orders" : labelCase(status)}
           </button>
         ))}
       </div>
@@ -204,7 +182,7 @@ export default function OwnerOrdersPage() {
       {loading ? (
         <div className="loading">Loading orders…</div>
       ) : orders.length === 0 ? (
-        <div className="empty-state">No orders found for this canteen.</div>
+        <div className="empty-state">No orders match this filter</div>
       ) : (
         <div className="panel table-wrap">
           <table>
@@ -214,7 +192,7 @@ export default function OwnerOrdersPage() {
                 <th>Order</th>
                 <th>Customer</th>
                 <th>Items</th>
-                <th>Amount</th>
+                <th className="num-col">Amount</th>
                 <th>Payment</th>
                 <th>Status</th>
                 <th>Actions</th>
@@ -222,7 +200,6 @@ export default function OwnerOrdersPage() {
             </thead>
             <tbody>
               {orders.map((order) => {
-                const action = nextAction(order.status);
                 const canReject = order.status === "PLACED" || order.status === "PREPARING";
                 return (
                   <tr key={order._id}>
@@ -230,23 +207,25 @@ export default function OwnerOrdersPage() {
                       <span className="token-badge">{tokenText(order.token)}</span>
                     </td>
                     <td>
-                      <b>{order.orderNumber}</b>
+                      <b className="order-no">{order.orderNumber}</b>
                       <small>{timeAgo(order.createdAt)}</small>
                     </td>
                     <td>
                       {customerLabel(order)}
-                      <small>{order.orderSource || "STUDENT"}</small>
+                      <small>{labelCase(order.orderSource || "STUDENT")}</small>
                     </td>
                     <td>{order.items.map((item) => `${item.name} × ${item.quantity}`).join(", ")}</td>
-                    <td>{formatCurrency(order.totalAmount)}</td>
+                    <td className="num-col">{formatCurrency(order.totalAmount)}</td>
                     <td>
-                      <span className={`payment-tag ${order.paymentMethod.toLowerCase()}`}>
-                        {order.paymentMethod}
-                      </span>
-                      <span className={`status ${getStatusColor(order.paymentStatus)}`}>{order.paymentStatus}</span>
+                      <div className="payment-cell">
+                        <span className="payment-method-text">{labelCase(order.paymentMethod)}</span>
+                        <span className={`status ${getStatusColor(order.paymentStatus)}`}>
+                          {labelCase(order.paymentStatus)}
+                        </span>
+                      </div>
                     </td>
                     <td>
-                      <span className={`status ${getStatusColor(order.status)}`}>{order.status}</span>
+                      <span className={`status ${getStatusColor(order.status)}`}>{labelCase(order.status)}</span>
                       {order.rejectionReason && order.status === "CANCELLED" && (
                         <small>{order.rejectionReason}</small>
                       )}
@@ -259,29 +238,21 @@ export default function OwnerOrdersPage() {
                             disabled={updating === order._id}
                             onClick={() => markCashPaid(order)}
                           >
-                            <Banknote size={13} /> Mark cash paid
+                            <Banknote size={14} strokeWidth={1.75} aria-hidden="true" /> Mark cash paid
                           </button>
                         )}
-                        {action && (
-                          <button
-                            className="table-btn"
-                            disabled={updating === order._id}
-                            onClick={() => advance(order)}
-                          >
-                            <action.icon size={13} /> {action.label}
-                          </button>
-                        )}
+
                         {canReject && (
                           <button
                             className="table-btn danger"
                             disabled={updating === order._id}
                             onClick={() => reject(order)}
                           >
-                            <XCircle size={13} /> Reject
+                            <XCircle size={14} strokeWidth={1.75} aria-hidden="true" /> Reject
                           </button>
                         )}
                         <button className="btn-print" onClick={() => setReceiptOrder(order)}>
-                          <Printer size={13} /> Receipt
+                          <Printer size={14} strokeWidth={1.75} aria-hidden="true" /> Receipt
                         </button>
                       </div>
                     </td>

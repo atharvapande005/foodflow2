@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { ArrowRight, Clock3, IndianRupee, PackageCheck, Store } from "lucide-react";
+import { ArrowRight, IndianRupee, PackageCheck, Store } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import Metric from "@/components/Metric";
 import FoodCard from "@/components/FoodCard";
@@ -89,34 +89,30 @@ export default function DashboardPage() {
             <p className="canteen-announcement">{currentCanteen.announcement}</p>
           )}
           <div className="canteen-hero-actions">
-            <button className="primary" onClick={() => navigate("/menu")}>
-              Browse menu <ArrowRight size={16} />
+            <button className="canteen-hero-cta" onClick={() => navigate("/menu")}>
+              Browse menu <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
             </button>
           </div>
         </div>
       </div>
 
-      <div className="metrics">
+      <div className="metrics two-col">
         <Link to="/wallet" className="metric-link">
           <Metric
             label="Wallet balance"
             value={formatCurrency(user?.walletBalance)}
             Icon={IndianRupee}
-            delta="Tap to add funds"
+            delta="Add funds for faster checkout"
           />
         </Link>
-        <Metric
-          label="Your recent orders"
-          value={`${recentOrders.length}`}
-          Icon={PackageCheck}
-          delta={`At ${currentCanteen.name}`}
-        />
-        <Metric
-          label="Popular items"
-          value={`${popularItems.length}`}
-          Icon={Clock3}
-          delta="Marked popular by canteen"
-        />
+        <Link to="/orders" className="metric-link">
+          <Metric
+            label="Recent orders"
+            value={`${recentOrders.length}`}
+            Icon={PackageCheck}
+            delta={`At ${currentCanteen.name}`}
+          />
+        </Link>
       </div>
 
       {currentCanteen.institution?.collegeName && (
@@ -143,11 +139,11 @@ export default function DashboardPage() {
       )}
 
       <div className="section-title">
-        <h2>Popular right now</h2>
-        <p>Popular items at {currentCanteen.name}.</p>
+        <h2>Popular at {currentCanteen.name}</h2>
+        <p>Student favourites on today's menu</p>
       </div>
       {popularItems.length === 0 ? (
-        <div className="empty-state">This canteen has not marked any popular items yet.</div>
+        <div className="empty-state">No featured items marked yet</div>
       ) : (
         <div className="foods">
           {popularItems.map((item) => (
@@ -160,7 +156,7 @@ export default function DashboardPage() {
         <>
           <div className="section-title second">
             <h2>Recent orders</h2>
-            <p>Your latest activity at {currentCanteen.name}.</p>
+            <p>Your latest orders here</p>
           </div>
           <div className="orders">
             {recentOrders.map((o) => (
@@ -173,7 +169,7 @@ export default function DashboardPage() {
       {recentOrders.length === 0 && (
         <div className="section-title second">
           <h2>No orders yet</h2>
-          <p>Browse the menu to place an order.</p>
+          <p>Head to the menu when you're ready to order</p>
         </div>
       )}
     </section>

@@ -3,7 +3,13 @@ import Heading from "@/components/Heading";
 import Avatar from "@/components/Avatar";
 import { useToast } from "@/lib/toast";
 import { userAPI, type User } from "@/lib/api";
-import { timeAgo } from "@/lib/utils";
+import { formatCurrency, timeAgo } from "@/lib/utils";
+
+function roleLabel(role: string): string {
+  if (role === "CANTEEN_OPERATOR") return "Owner";
+  const lower = role.replace("_", " ").toLowerCase();
+  return lower.charAt(0).toUpperCase() + lower.slice(1);
+}
 
 export default function AdminUsersPage() {
   const { toast } = useToast();
@@ -56,33 +62,29 @@ export default function AdminUsersPage() {
 
   return (
     <section className="page">
-      <Heading title="Users & roles" sub="Manage student, owner and admin accounts." />
-      <div className="role-cards four">
+      <Heading title="Users & roles" sub="Manage student, owner, and admin accounts" />
+      <div className="cash-summary">
         <div>
           <span>Students</span>
           <b>{roleCounts["STUDENT"] || 0}</b>
-          <small>Active accounts</small>
         </div>
         <div>
           <span>Faculty & Staff</span>
           <b>{(roleCounts["FACULTY"] || 0) + (roleCounts["STAFF"] || 0)}</b>
-          <small>Canteen users</small>
         </div>
         <div>
           <span>Canteen owners</span>
           <b>{roleCounts["CANTEEN_OPERATOR"] || 0}</b>
-          <small>Registered owners</small>
         </div>
         <div>
           <span>Administrators</span>
           <b>{roleCounts["ADMIN"] || 0}</b>
-          <small>Platform control</small>
         </div>
       </div>
       <div className="chips">
         {["ALL", "STUDENT", "FACULTY", "STAFF", "CANTEEN_OPERATOR", "ADMIN"].map((r) => (
           <button key={r} className={filter === r ? "chip on" : "chip"} onClick={() => setFilter(r)}>
-            {r === "ALL" ? "All" : r === "CANTEEN_OPERATOR" ? "Owner" : r.replace("_", " ")}
+            {r === "ALL" ? "All" : roleLabel(r)}
           </button>
         ))}
       </div>
@@ -96,7 +98,7 @@ export default function AdminUsersPage() {
                 <th>User</th>
                 <th>Email</th>
                 <th>Role</th>
-                <th>Wallet</th>
+                <th className="num-col">Wallet</th>
                 <th>Status</th>
                 <th>Joined</th>
                 <th>Action</th>
@@ -121,12 +123,12 @@ export default function AdminUsersPage() {
                     >
                       {["STUDENT", "FACULTY", "STAFF", "CANTEEN_OPERATOR", "ADMIN"].map((r) => (
                         <option key={r} value={r}>
-                          {r === "CANTEEN_OPERATOR" ? "OWNER" : r.replace("_", " ")}
+                          {roleLabel(r)}
                         </option>
                       ))}
                     </select>
                   </td>
-                  <td>₹{u.walletBalance}</td>
+                  <td className="num-col">{formatCurrency(u.walletBalance)}</td>
                   <td>
                     <span className={`status ${u.isActive !== false ? "status-completed" : "status-cancelled"}`}>
                       {u.isActive !== false ? "Active" : "Inactive"}

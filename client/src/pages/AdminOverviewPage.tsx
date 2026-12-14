@@ -5,6 +5,10 @@ import { analyticsAPI, type DashboardStats, type Order } from "@/lib/api";
 import { IndianRupee, Users, ShoppingCart, Building2 } from "lucide-react";
 import { getStatusColor, formatCurrency } from "@/lib/utils";
 
+function labelCase(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
+}
+
 export default function AdminOverviewPage() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(true);
@@ -30,7 +34,7 @@ export default function AdminOverviewPage() {
 
   return (
     <section className="page">
-      <Heading title="Canteen overview" sub="Orders, revenue and canteens today." />
+      <Heading title="Canteen overview" sub="Orders, revenue, and canteens today" />
       <div className="metrics four">
         <Metric label="Today's revenue" value={formatCurrency(stats.todayRevenue)} Icon={IndianRupee} delta={`${stats.revenueDelta} from yesterday`} />
         <Metric label="Orders today" value={`${stats.todayOrders}`} Icon={ShoppingCart} delta={`${stats.pendingOrders} pending now`} />
@@ -42,9 +46,11 @@ export default function AdminOverviewPage() {
           <div className="panel-head">
             <div>
               <h2>Recent orders</h2>
-              <p>Latest canteen orders.</p>
+              <p>Latest canteen orders</p>
             </div>
-            {stats.pendingOrders > 0 && <span className="live">LIVE</span>}
+            {stats.pendingOrders > 0 && (
+              <span className="status status-placed">{stats.pendingOrders} pending</span>
+            )}
           </div>
           {stats.recentOrders.length === 0 ? (
             <div className="empty-state">No orders yet</div>
@@ -54,7 +60,7 @@ export default function AdminOverviewPage() {
                 o.user && typeof o.user === "object" ? o.user.name : o.guestName || "Unknown";
               return (
                 <div className="queue" key={o._id}>
-                  <b>{o.orderNumber}</b>
+                  <span className="token-badge">{o.orderNumber}</span>
                   <div>
                     <strong>{userName}</strong>
                     <small>
@@ -62,20 +68,20 @@ export default function AdminOverviewPage() {
                       {o.items.map((i) => `${i.name} × ${i.quantity}`).join(", ")}
                     </small>
                   </div>
-                  <span className={`status ${getStatusColor(o.status)}`}>{o.status}</span>
+                  <span className={`status ${getStatusColor(o.status)}`}>{labelCase(o.status)}</span>
                 </div>
               );
             })
           )}
         </div>
         <div className="signal">
-          <span className="eyebrow">STATUS BREAKDOWN</span>
+          <span className="eyebrow">Status breakdown</span>
           <h2>Order flow today</h2>
           <div className="status-list">
             {Object.entries(stats.statusBreakdown).map(([status, count]) => (
               <div key={status} className="status-row">
-                <span className={`status ${getStatusColor(status)}`}>{status}</span>
-                <strong>{count as number}</strong>
+                <span className={`status ${getStatusColor(status)}`}>{labelCase(status)}</span>
+                <strong className="num-col">{count as number}</strong>
               </div>
             ))}
           </div>

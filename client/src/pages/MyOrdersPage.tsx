@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { RefreshCw } from "lucide-react";
 import Heading from "@/components/Heading";
 import OrderCard from "@/components/OrderCard";
 import { useCanteen } from "@/lib/canteen";
@@ -40,7 +41,7 @@ export default function MyOrdersPage() {
 
   return (
     <section className="page">
-      <Heading title="My orders" sub="Active and past orders." />
+      <Heading title="My orders" sub="Your current and past canteen orders" />
       <div className="chips">
         <button className={filter === "ALL" ? "chip on" : "chip"} onClick={() => setFilter("ALL")}>
           All canteens
@@ -52,22 +53,23 @@ export default function MyOrdersPage() {
         >
           {currentCanteen?.name || "This canteen"}
         </button>
-        <button className="chip" onClick={() => load()}>
-          Refresh
+        <button className="chip chip-action" onClick={() => load()}>
+          <RefreshCw size={13} strokeWidth={1.75} aria-hidden="true" /> Refresh
         </button>
       </div>
       {loading ? (
         <div className="loading">Loading orders…</div>
       ) : failed ? (
         <div className="empty-state">
-          Could not load your orders. The server may be waking up.
-          <br />
-          <button className="primary" onClick={() => load()}>
-            Try again
-          </button>
+          <p>Could not load your orders. The server may be waking up.</p>
+          <div className="empty-state-actions">
+            <button className="primary" onClick={() => load()}>
+              Try again
+            </button>
+          </div>
         </div>
       ) : orders.length === 0 ? (
-        <div className="empty-state">No orders yet. Place your first order from the menu!</div>
+        <div className="empty-state">No orders yet. Pick something from the menu to get started</div>
       ) : (
         <div className="orders">
           {orders.map((o) => (
